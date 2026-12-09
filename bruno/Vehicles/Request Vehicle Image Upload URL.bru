@@ -1,0 +1,31 @@
+meta {
+  name: Request Vehicle Image Upload URL
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/vehicles/images/upload-url
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "vehicleId": "550e8400-e29b-41d4-a716-446655440000",
+    "fileName": "toyota-avanza.jpg",
+    "contentType": "image/jpeg",
+    "fileSize": 245760
+  }
+}
+
+docs {
+  Generate signed upload URL ke bucket `package-images` untuk gambar katalog model kendaraan/paket kaca film (`vehicles.img_url`).
+
+  **Hak Akses (RBAC):**
+  - `SUPER_ADMIN`
+}

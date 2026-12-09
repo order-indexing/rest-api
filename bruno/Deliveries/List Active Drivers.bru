@@ -1,0 +1,22 @@
+meta {
+  name: List Active Drivers
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/deliveries/drivers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Mengambil daftar seluruh akun Driver yang aktif (`is_active = true`, `deleted_at IS NULL`) untuk kebutuhan dropdown penugasan saat membuat Delivery Trip.
+
+  **Hak Akses (RBAC):**
+  - `WAREHOUSE_STAFF`, `SUPERVISOR`, `SUPER_ADMIN`
+}

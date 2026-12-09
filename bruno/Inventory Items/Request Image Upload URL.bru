@@ -1,0 +1,24 @@
+meta {
+  name: Request Image Upload URL
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-items/images/upload-url
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "inventoryId": "550e8400-e29b-41d4-a716-446655440000",
+    "fileName": "kape-kuning.jpg",
+    "contentType": "image/jpeg",
+    "fileSize": 245760
+  }
+}

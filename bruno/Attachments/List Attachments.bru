@@ -1,0 +1,19 @@
+meta {
+  name: List Attachments
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/attachments?module_name=material_returns&record_id={{MATERIAL_RETURN_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Daftar attachment per module & record_id.
+}

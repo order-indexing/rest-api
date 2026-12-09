@@ -1,0 +1,35 @@
+meta {
+  name: Create Inventory Complaint
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-complaints
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "order_id": "{{ORDER_ID}}",
+    "order_inventory_detail_id": "{{ORDER_INVENTORY_DETAIL_ID}}",
+    "quantity_affected": 1,
+    "reason": "Kemasan rusak/bocor",
+    "notes": "Foto bukti terlampir",
+    "attachments": [
+      {
+        "path": "inventory_complaints/sample.jpg",
+        "file_name": "sample.jpg"
+      }
+    ]
+  }
+}
+
+docs {
+  Ajukan komplain item non-film (`PDC_STAFF` scoped, wajib minimal 1 foto bukti). Memicu FCM ke `SUPERVISOR` + `WAREHOUSE_STAFF` saja.
+}

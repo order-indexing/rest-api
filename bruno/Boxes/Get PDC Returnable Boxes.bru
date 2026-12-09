@@ -1,0 +1,32 @@
+meta {
+  name: Get PDC Returnable Boxes
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/boxes/pdc-returnable?counter_id={{COUNTER_ID}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  counter_id: {{COUNTER_ID}}
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Mengambil daftar box kosong yang secara fisik mengendap di PDC tertentu dan siap untuk didaftarkan retur ke Warehouse Utama.
+  
+  **Kriteria Box yang Muncul:**
+  - `status = 'AT_PDC'`
+  - `current_counter_id = <counter_id>`
+  - Tidak sedang terdaftar pada antrean pesanan retur aktif lain (`returned_at IS NULL` dan pesanan tidak dihapus/ditolak).
+  
+  **Hak Akses (RBAC):**
+  - PDC_STAFF (hanya untuk counter_id yang menjadi hak aksesnya)
+  - SUPER_ADMIN
+}

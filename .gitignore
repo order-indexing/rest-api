@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.DS_Store
+npm-debug.log*
+.vscode/
+.idea/
+coverage/
+.history/
+*.log
+issue
+
+# Firebase Admin SDK Credentials
+*firebase-adminsdk*.json

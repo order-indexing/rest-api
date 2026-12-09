@@ -1,0 +1,19 @@
+meta {
+  name: Complete Stop
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/deliveries/stops/{{STOP_ID}}/complete
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Driver menandai stop selesai (`COMPLETED`) setelah seluruh order di stop diterima PDC Checker.
+}

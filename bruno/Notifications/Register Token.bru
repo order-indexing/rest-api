@@ -1,0 +1,27 @@
+meta {
+  name: Register Token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/notifications/tokens
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "fcm_token": "EXAMPLE_TEST_TOKEN",
+    "platform": "ANDROID",
+    "device_id": "example-device-123"
+  }
+}
+
+vars:pre-request {
+  BASE_URL: http://localhost:3000
+}

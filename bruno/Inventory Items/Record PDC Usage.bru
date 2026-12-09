@@ -1,0 +1,27 @@
+meta {
+  name: Record PDC Usage
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-items/{{INVENTORY_ITEM_ID}}/usage
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "{{COUNTER_ID}}",
+    "quantity": 2,
+    "notes": "Pemakaian instalasi harian"
+  }
+}
+
+docs {
+  Pengurangan stok inventory di PDC saat pemakaian (`USAGE_OUT`) oleh `PDC_STAFF`.
+}

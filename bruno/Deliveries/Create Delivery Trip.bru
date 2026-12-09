@@ -1,0 +1,47 @@
+meta {
+  name: Create Delivery Trip
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/deliveries/trips
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "driver_id": "b8a22c71-86c9-470f-b343-d625e110dbfb",
+    "fleet_vehicle_id": "9f8e7d6c-5b4a-3a2b-1c0d-9e8f7a6b5c4d",
+    "trip_date": "2026-09-02",
+    "estimated_departure": "2026-09-02T08:00:00.000Z",
+    "stops": [
+      {
+        "location_id": "7a8b9c0d-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
+        "sequence_number": 1
+      },
+      {
+        "location_id": "8a9b0c1d-2e3f-4a5b-6c7d-8e9f0a1b2c3d",
+        "sequence_number": 2
+      }
+    ]
+  }
+}
+
+docs {
+  WAREHOUSE_STAFF membuat jadwal perjalanan pengiriman armada (Delivery Trip) beserta titik-titik singgah (Trip Stops).
+  
+  **Aturan Bisnis & Validasi:**
+  - Status awal trip: `PLANNED`.
+  - Format `trip_date`: `YYYY-MM-DD`.
+  - Database trigger `validate_stop_location_has_pdc` memastikan setiap lokasi stop memiliki minimal 1 PDC aktif.
+  
+  **Hak Akses (RBAC):**
+  - WAREHOUSE_STAFF
+  - SUPER_ADMIN
+}

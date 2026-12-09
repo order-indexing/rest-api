@@ -1,0 +1,24 @@
+meta {
+  name: Update Fleet Vehicle
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/fleet-vehicles/{{FLEET_VEHICLE_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "plate_number": "B 1234 ABD",
+    "vehicle_type": "Mobil Box",
+    "capacity_description": "Kapasitas hingga 25 Box",
+    "is_active": true
+  }
+}

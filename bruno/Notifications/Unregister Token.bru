@@ -1,0 +1,25 @@
+meta {
+  name: Unregister Token
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{BASE_URL}}/api/v1/notifications/tokens
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "fcm_token": "EXAMPLE_TEST_TOKEN"
+  }
+}
+
+vars:pre-request {
+  BASE_URL: http://localhost:3000
+}

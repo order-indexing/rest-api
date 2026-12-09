@@ -1,0 +1,26 @@
+meta {
+  name: Create Location
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/delivery-locations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "PDC Jakarta Pusat",
+    "address": "Jl. MH Thamrin No. 1",
+    "latitude": -6.187313,
+    "longitude": 106.822792,
+    "phone_number": "021-12345678",
+    "is_active": true
+  }
+}

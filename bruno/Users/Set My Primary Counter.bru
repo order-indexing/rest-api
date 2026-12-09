@@ -1,0 +1,15 @@
+meta {
+  name: Set My Primary Counter
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/users/me/counters/UUID_COUNTER_GUDANG_ATAU_PDC/primary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

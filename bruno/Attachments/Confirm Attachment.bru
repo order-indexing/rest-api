@@ -1,0 +1,28 @@
+meta {
+  name: Confirm Attachment
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/attachments/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "module_name": "material_returns",
+    "record_id": "{{MATERIAL_RETURN_ID}}",
+    "path": "material_returns/bukti-rusak.jpg",
+    "file_name": "bukti-rusak.jpg"
+  }
+}
+
+docs {
+  Lampirkan foto tambahan ke record yang sudah ada setelah upload binary selesai.
+}

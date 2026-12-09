@@ -1,0 +1,28 @@
+meta {
+  name: Cancel Delivery Trip
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/deliveries/trips/{{TRIP_ID}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Membatalkan jadwal pengiriman armada yang masih berstatus `PLANNED`.
+  
+  **Efek Trigger Database (`release_trip_stops_on_cancel`):**
+  - Status trip menjadi `CANCELLED`.
+  - Seluruh alokasi pesanan di `trip_stop_orders` di-soft-delete (`deleted_at = now()`) sehingga pesanan dapat dijadwalkan ulang ke trip lain.
+  - Seluruh alokasi penjemputan box di `trip_stop_box_pickups` di-soft-delete (`deleted_at = now()`).
+  
+  **Hak Akses (RBAC):**
+  - WAREHOUSE_STAFF
+  - SUPER_ADMIN
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Arrive Stop
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/deliveries/stops/{{STOP_ID}}/arrive
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Driver menandai telah tiba di stop (`ARRIVED`). Urutan `sequence_number` ketat.
+}

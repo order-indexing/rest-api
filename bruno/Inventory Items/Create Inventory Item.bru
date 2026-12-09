@@ -1,0 +1,24 @@
+meta {
+  name: Create Inventory Item
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "Kape Kuning / Scraper",
+    "unit": "pcs",
+    "img_url": "https://example.com/images/kape.png",
+    "is_active": true
+  }
+}

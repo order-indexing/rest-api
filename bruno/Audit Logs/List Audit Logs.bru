@@ -1,0 +1,19 @@
+meta {
+  name: List Audit Logs
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/audit-logs?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Query log aktivitas `audit_logs` (khusus `SUPER_ADMIN`).
+}

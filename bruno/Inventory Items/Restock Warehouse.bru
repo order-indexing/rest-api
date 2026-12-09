@@ -1,0 +1,26 @@
+meta {
+  name: Restock Warehouse
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-items/{{INVENTORY_ITEM_ID}}/restock
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "quantity": 50,
+    "notes": "Restok dari vendor"
+  }
+}
+
+docs {
+  Penambahan stok item inventory khusus di counter WAREHOUSE (`WAREHOUSE_STAFF`, `SUPER_ADMIN`).
+}

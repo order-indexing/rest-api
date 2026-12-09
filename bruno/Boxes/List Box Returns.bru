@@ -1,0 +1,19 @@
+meta {
+  name: List Box Returns
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/boxes/returns?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Daftar antrean retur container box dengan filter & pagination.
+}

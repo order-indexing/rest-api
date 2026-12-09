@@ -1,0 +1,19 @@
+meta {
+  name: List Inventory Complaints
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/inventory-complaints?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Daftar komplain inventory (`PDC_STAFF` scoped, `WAREHOUSE_STAFF`, `SUPERVISOR`, `SUPER_ADMIN`).
+}

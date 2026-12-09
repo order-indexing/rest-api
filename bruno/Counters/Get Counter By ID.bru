@@ -1,0 +1,15 @@
+meta {
+  name: Get Counter By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/counters/{{COUNTER_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

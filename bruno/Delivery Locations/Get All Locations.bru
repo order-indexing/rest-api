@@ -1,0 +1,15 @@
+meta {
+  name: Get All Locations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/delivery-locations
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

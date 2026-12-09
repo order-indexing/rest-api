@@ -1,0 +1,15 @@
+meta {
+  name: Delete Vehicle
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{BASE_URL}}/api/v1/vehicles/{{VEHICLE_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

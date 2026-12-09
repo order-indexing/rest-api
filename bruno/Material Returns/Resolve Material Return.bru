@@ -1,0 +1,30 @@
+meta {
+  name: Resolve Material Return
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/material-returns/{{MATERIAL_RETURN_ID}}/resolve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "decisions": [
+      {
+        "material_return_detail_id": "{{MATERIAL_RETURN_DETAIL_ID}}",
+        "resolution_status": "WILL_REPLACE"
+      }
+    ]
+  }
+}
+
+docs {
+  Keputusan Supervisor setelah `RECEIVED_AT_WAREHOUSE` (`WILL_REPLACE` / `NO_REPLACE`). Otomatis buat Replacement Order jika `WILL_REPLACE`.
+}

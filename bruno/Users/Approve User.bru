@@ -1,0 +1,28 @@
+meta {
+  name: Approve User
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/users/{{USER_ID}}/approve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "role_id": "{{ROLE_ID}}",
+    "counter_ids": [
+      "{{COUNTER_ID}}"
+    ]
+  }
+}
+
+docs {
+  Persetujuan akun user baru oleh SUPER_ADMIN beserta penetapan `role_id` dan assignment `counter_ids`.
+}

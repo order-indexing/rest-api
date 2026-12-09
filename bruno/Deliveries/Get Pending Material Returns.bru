@@ -1,0 +1,19 @@
+meta {
+  name: Get Pending Material Returns
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/deliveries/stops/{{STOP_ID}}/pending-material-returns
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Daftar pengajuan Material Return `PENDING` di lokasi PDC stop tersebut.
+}

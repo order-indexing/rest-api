@@ -1,0 +1,19 @@
+meta {
+  name: Unassign Order from Stop
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{BASE_URL}}/api/v1/deliveries/stops/{{STOP_ID}}/orders/{{ORDER_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Lepas 1 order dari stop saat trip berstatus `PLANNED` via `fn_unassign_order_from_stop` (`order -> READY_TO_SHIP`).
+}

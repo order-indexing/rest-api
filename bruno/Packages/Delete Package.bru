@@ -1,0 +1,15 @@
+meta {
+  name: Delete Package
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{BASE_URL}}/api/v1/packages/{{PACKAGE_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Create Material Return
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/material-returns
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "{{COUNTER_ID}}",
+    "notes": "Kaca film tergores saat pengantaran",
+    "details": [
+      {
+        "order_film_detail_id": "{{ORDER_FILM_DETAIL_ID}}",
+        "quantity": 1,
+        "reason": "DAMAGED"
+      }
+    ],
+    "container_box_ids": [],
+    "attachments": [
+      {
+        "path": "material_returns/sample.jpg",
+        "file_name": "sample.jpg"
+      }
+    ]
+  }
+}
+
+docs {
+  Ajukan retur material film oleh `PDC_STAFF` (wajib minimal 1 foto bukti, `container_box_ids` opsional).
+}

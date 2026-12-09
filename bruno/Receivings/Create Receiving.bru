@@ -1,0 +1,53 @@
+meta {
+  name: Create Receiving
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/receivings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "order_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "notes": "Konfirmasi penerimaan barang lengkap sesuai surat jalan",
+    "film_details": [
+      {
+        "order_film_detail_id": "2a3b4c5d-6e7f-8a9b-0c1d-2e3f4a5b6c7d",
+        "quantity_received": 2,
+        "notes": "Kondisi roll baik"
+      }
+    ],
+    "inventory_details": [
+      {
+        "order_inventory_detail_id": "3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d8e",
+        "quantity_received": 10,
+        "notes": "Semua squeegee utuh"
+      }
+    ]
+  }
+}
+
+docs {
+  Counter Officer di PDC mengonfirmasi penerimaan fisik barang pesanan yang diantar oleh armada Driver.
+  
+  **Aturan Bisnis & Mekanisme Otomatis:**
+  1. Hanya dapat dilakukan pada pesanan yang berstatus `DELIVERY`.
+  2. Wajib menyertakan minimal 1 detail item (film atau inventory).
+  3. Status header receiving dihitung otomatis oleh trigger database `sync_order_receiving_status`:
+     - `DELIVERED`: Jika seluruh item diterima sesuai kuantitas pesanan.
+     - `PARTIAL_DELIVERED`: Jika terdapat satu atau lebih item yang diterima kurang dari yang dipesan.
+  4. Status order pada tabel `orders` ikut disinkronkan ke `DELIVERED` atau `PARTIAL_DELIVERED`.
+  5. Begitu status order menjadi `DELIVERED`/`PARTIAL_DELIVERED`, trigger `transition_boxes_on_order_delivered` otomatis memindahkan status seluruh box pengiriman dari `TRANSIT` menjadi `AT_PDC` di PDC penerima.
+  
+  **Hak Akses (RBAC):**
+  - CHECKER (PDC) (harus memiliki akses ke counter tujuan pesanan)
+  - SUPER_ADMIN
+}

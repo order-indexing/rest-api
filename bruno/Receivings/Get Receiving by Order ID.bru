@@ -1,0 +1,24 @@
+meta {
+  name: Get Receiving by Order ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/receiving
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Mengambil riwayat konfirmasi penerimaan barang untuk order tertentu, termasuk rincian kuantitas yang diterima per item film dan inventory.
+  
+  **Hak Akses (RBAC):**
+  - `SUPER_ADMIN`, `SUPERVISOR`, `WAREHOUSE_STAFF`: Semua order.
+  - `PDC_STAFF`, `CHECKER @ PDC`: Scoped ke order di counter PDC yang ditugaskan.
+  - `DRIVER`: Hanya order yang terdaftar pada delivery trip miliknya (`403` di luar scope).
+}

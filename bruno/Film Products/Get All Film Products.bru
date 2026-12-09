@@ -1,0 +1,21 @@
+meta {
+  name: Get All Film Products
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/film-products
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~brand: 3M
+  ~is_active: true
+  ~search: BLACK
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

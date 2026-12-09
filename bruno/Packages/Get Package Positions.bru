@@ -1,0 +1,15 @@
+meta {
+  name: Get Package Positions
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/packages/{{PACKAGE_ID}}/positions
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

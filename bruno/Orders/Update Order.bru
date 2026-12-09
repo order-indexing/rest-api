@@ -1,0 +1,50 @@
+meta {
+  name: Update Order
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/orders/{{ORDER_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "notes": "Update catatan revisi kuantitas dan retur box",
+    "film_requests": [
+      {
+        "package_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+        "unit_quantity": 4,
+        "custom_positions": [
+          {
+            "package_position_id": "11111111-2222-3333-4444-555555555555",
+            "quantity": 2
+          }
+        ]
+      }
+    ],
+    "inventory_items": [
+      {
+        "inventory_item_id": "e9f8a7b6-c5d4-4e3f-2a1b-0c9d8e7f6a5b",
+        "quantity": 12
+      }
+    ],
+    "box_return_ids": [
+      "c1d2e3f4-a5b6-7c8d-9e0f-1a2b3c4d5e6f"
+    ]
+  }
+}
+
+docs {
+  Memperbarui rincian pesanan berstatus PENDING oleh Counter Officer atau Super Admin.
+  
+  **Catatan:**
+  - Hanya dapat diedit selama pesanan masih berstatus `PENDING`.
+  - Jika pesanan sudah disetujui (`APPROVED` ke atas), pengeditan ditolak oleh database trigger `protect_approved_orders`.
+}

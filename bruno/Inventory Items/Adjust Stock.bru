@@ -1,0 +1,27 @@
+meta {
+  name: Adjust Stock
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-items/{{INVENTORY_ITEM_ID}}/adjustments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "{{COUNTER_ID}}",
+    "quantity_delta": -1,
+    "notes": "Penyesuaian stock opname"
+  }
+}
+
+docs {
+  Penyesuaian stok manual (`ADJUSTMENT`) oleh `WAREHOUSE_STAFF` atau `SUPER_ADMIN`.
+}

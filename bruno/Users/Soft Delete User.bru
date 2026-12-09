@@ -1,0 +1,15 @@
+meta {
+  name: Soft Delete User
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{BASE_URL}}/api/v1/users/f87488ae-35c6-4fa6-aef2-2ace83ae0c21
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

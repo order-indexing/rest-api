@@ -1,0 +1,15 @@
+meta {
+  name: Get Packing Summary
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/orders/57e75f71-92dc-4aab-b036-41cf1e08a91d/packing-summary
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Get Film Product By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/film-products/{{FILM_PRODUCT_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

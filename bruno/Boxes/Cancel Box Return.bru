@@ -1,0 +1,19 @@
+meta {
+  name: Cancel Box Return
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/boxes/returns/{{RETURN_ID}}/cancel
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Batalkan pendaftaran box retur yang masih `PENDING` (`PDC_STAFF`, `SUPER_ADMIN`).
+}

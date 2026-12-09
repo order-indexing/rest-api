@@ -1,0 +1,26 @@
+meta {
+  name: Get Delivery Trip Detail
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/deliveries/trips/{{TRIP_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Mengambil detail lengkap perjalanan armada, meliputi:
+  - Data Driver, WAREHOUSE_STAFF, dan Armada Kendaraan.
+  - Urutan Trip Stops yang telah diurutkan berdasarkan `sequence_number`.
+  - Pesanan yang diantar per stop (`stop_orders`).
+  - Penjemputan box retur kosong per stop (`box_pickups`).
+  
+  **Hak Akses (RBAC):**
+  - WAREHOUSE_STAFF, DRIVER, SUPERVISOR, WAREHOUSE_STAFF, PDC_STAFF, SUPER_ADMIN
+}

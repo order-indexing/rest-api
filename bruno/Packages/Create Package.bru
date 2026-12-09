@@ -1,0 +1,38 @@
+meta {
+  name: Create Package
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/packages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "{{COUNTER_ID}}",
+    "vehicle_id": "{{VEHICLE_ID}}",
+    "name": "Paket Film Avanza 2022 Standar",
+    "is_active": true,
+    "positions": [
+      {
+        "position_name": "Kaca Depan (Windshield)",
+        "quantity_per_unit": 1,
+        "film_product_id": "{{FILM_PRODUCT_ID_1}}",
+        "sort_order": 1
+      },
+      {
+        "position_name": "Kaca Samping & Belakang (Side & Rear)",
+        "quantity_per_unit": 1,
+        "film_product_id": "{{FILM_PRODUCT_ID_2}}",
+        "sort_order": 2
+      }
+    ]
+  }
+}

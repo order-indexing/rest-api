@@ -1,0 +1,15 @@
+meta {
+  name: Get Inventory Item By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/inventory-items/{{INVENTORY_ITEM_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

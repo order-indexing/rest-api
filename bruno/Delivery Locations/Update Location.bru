@@ -1,0 +1,22 @@
+meta {
+  name: Update Location
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/delivery-locations/{{LOCATION_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "PDC Jakarta Pusat (Updated)",
+    "phone_number": "021-87654321"
+  }
+}

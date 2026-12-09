@@ -1,0 +1,19 @@
+meta {
+  name: Verify Order Packing
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/verify-packing
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Verifikasi fisik hasil packing 100% lengkap oleh `CHECKER @ WAREHOUSE` (`PROCESSING -> READY_TO_SHIP`).
+}

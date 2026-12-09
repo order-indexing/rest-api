@@ -1,0 +1,30 @@
+meta {
+  name: Start Delivery Trip
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/deliveries/trips/{{TRIP_ID}}/start
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Memulai perjalanan pengiriman armada (dieksekusi saat kendaraan meninggalkan gudang).
+  
+  **Mekanisme Eksekusi:**
+  - Memanggil PostgreSQL Stored Procedure `fn_start_delivery_trip(p_trip_id)`.
+  - Mengubah status trip dari `PLANNED` menjadi `ONGOING`.
+  - Mengubah seluruh pesanan berstatus `SCHEDULED` di dalam trip stops terkait secara serentak menjadi status `DELIVERY`.
+  - Dapat dipicu manual oleh Driver via tombol aplikasi maupun otomatis oleh server cron scheduler berdasarkan `estimated_departure`.
+  
+  **Hak Akses (RBAC):**
+  - DRIVER
+  - WAREHOUSE_STAFF
+  - SUPER_ADMIN
+}

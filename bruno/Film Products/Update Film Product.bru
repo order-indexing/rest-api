@@ -1,0 +1,22 @@
+meta {
+  name: Update Film Product
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/film-products/{{FILM_PRODUCT_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "3M Black Beauty 20% (Dark)",
+    "is_active": true
+  }
+}

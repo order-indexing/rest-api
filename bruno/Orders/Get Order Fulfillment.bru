@@ -1,0 +1,37 @@
+meta {
+  name: Get Order Fulfillment
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/fulfillment
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Mengambil rekapitulasi pemenuhan pesanan dinamis per item (Film & Inventory).
+  
+  **Data Source:** SQL View `v_order_item_fulfillment`.
+  
+  **Hak Akses (RBAC):**
+  - PDC_STAFF
+  - SUPERVISOR
+  - WAREHOUSE_STAFF
+  - WAREHOUSE_STAFF
+  - SUPER_ADMIN
+  
+  **Response Properties per Item:**
+  - `item_category`: FILM / INVENTORY
+  - `item_code`: Kode produk film / nama barang inventory
+  - `item_description`: Deskripsi posisi film / satuan inventory
+  - `ordered_quantity`: Jumlah dipesan
+  - `received_quantity`: Jumlah diterima di PDC
+  - `outstanding_quantity`: Sisa kekurangan (`ordered_quantity - received_quantity`)
+  - `fulfillment_status`: FULFILLED / PARTIALLY_FULFILLED / UNFULFILLED
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Update Inventory Item
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/inventory-items/{{INVENTORY_ITEM_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "Kape Kuning Premium",
+    "unit": "pcs",
+    "img_url": "https://example.com/images/kape-premium.png",
+    "is_active": true
+  }
+}

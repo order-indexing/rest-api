@@ -1,0 +1,23 @@
+meta {
+  name: Create Box
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/boxes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "box_code": "BOX-001",
+    "status": "AVAILABLE",
+    "current_counter_id": "{{WAREHOUSE_COUNTER_ID}}"
+  }
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Register Box Returns Batch
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/boxes/returns
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "{{COUNTER_ID}}",
+    "container_box_ids": [
+      "{{BOX_ID}}"
+    ]
+  }
+}
+
+docs {
+  Batch register box kosong untuk retur dari PDC (`PDC_STAFF`, `SUPER_ADMIN`). Tanpa `order_id`.
+}

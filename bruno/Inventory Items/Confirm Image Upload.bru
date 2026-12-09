@@ -1,0 +1,22 @@
+meta {
+  name: Confirm Image Upload
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/inventory-items/images/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "inventoryId": "550e8400-e29b-41d4-a716-446655440000",
+    "path": "inventory/550e8400-e29b-41d4-a716-446655440000.jpg"
+  }
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Get Inventory Complaint Detail
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/inventory-complaints/{{COMPLAINT_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Detail lengkap komplain inventory termasuk `attachments` dan link `replacement_order`.
+}

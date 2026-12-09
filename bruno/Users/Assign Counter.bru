@@ -1,0 +1,21 @@
+meta {
+  name: Assign Counter
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/users/f87488ae-35c6-4fa6-aef2-2ace83ae0c21/counters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "UUID_COUNTER_GUDANG_ATAU_PDC"
+  }
+}

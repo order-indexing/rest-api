@@ -1,0 +1,29 @@
+meta {
+  name: Verify Box Return
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/boxes/returns/{{RETURN_ID}}/verify
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Warehouse Officer memverifikasi kedatangan fisik box kosong hasil penjemputan dari PDC di Gudang Utama.
+  
+  **Efek Trigger Database:**
+  - Mengisi `order_box_returns.returned_at` dengan timestamp saat ini.
+  - Kolom generated `order_box_returns.status` otomatis berubah menjadi `RETURNED`.
+  - Trigger `transition_box_on_return` otomatis mengubah status aset box di `container_boxes` menjadi `AVAILABLE` dengan lokasi counter diarahkan kembali ke Warehouse Utama.
+  - Mutasi perpindahan otomatis tercatat di tabel `container_box_movements`.
+  
+  **Hak Akses (RBAC):**
+  - WAREHOUSE_STAFF
+  - SUPER_ADMIN
+}

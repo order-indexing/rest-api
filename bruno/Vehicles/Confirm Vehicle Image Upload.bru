@@ -1,0 +1,29 @@
+meta {
+  name: Confirm Vehicle Image Upload
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/vehicles/images/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "vehicleId": "550e8400-e29b-41d4-a716-446655440000",
+    "path": "vehicles/550e8400-e29b-41d4-a716-446655440000/22222222-2222-4222-8222-222222222222.jpg"
+  }
+}
+
+docs {
+  Verifikasi objek di bucket `package-images`, perbarui `vehicles.img_url`, dan hapus otomatis file gambar lama dari Storage jika sebelumnya sudah ada.
+
+  **Hak Akses (RBAC):**
+  - `SUPER_ADMIN`
+}

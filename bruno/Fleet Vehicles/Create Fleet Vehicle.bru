@@ -1,0 +1,24 @@
+meta {
+  name: Create Fleet Vehicle
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/fleet-vehicles
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "plate_number": "B 1234 ABC",
+    "vehicle_type": "Blind Van",
+    "capacity_description": "Kapasitas hingga 15 Box",
+    "is_active": true
+  }
+}

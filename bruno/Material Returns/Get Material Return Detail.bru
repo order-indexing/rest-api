@@ -1,0 +1,19 @@
+meta {
+  name: Get Material Return Detail
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/material-returns/{{MATERIAL_RETURN_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Detail lengkap Material Return beserta details, boxes, attachments, dan link replacement_order.
+}

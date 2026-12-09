@@ -1,0 +1,19 @@
+meta {
+  name: Delete Attachment
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{BASE_URL}}/api/v1/attachments/{{ATTACHMENT_ID}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Hapus attachment & file di Storage (ditolak `422` jika merupakan foto terakhir pada record wajib-foto).
+}

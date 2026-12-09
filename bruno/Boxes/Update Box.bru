@@ -1,0 +1,23 @@
+meta {
+  name: Update Box
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/boxes/{{BOX_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "box_code": "BOX-001-A",
+    "status": "MAINTENANCE",
+    "current_counter_id": "{{WAREHOUSE_COUNTER_ID}}"
+  }
+}

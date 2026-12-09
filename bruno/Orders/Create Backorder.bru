@@ -1,0 +1,29 @@
+meta {
+  name: Create Backorder
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/backorder
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Membuat pesanan baru (Backorder) secara otomatis untuk sisa barang yang belum terpenuhi pada pesanan `PARTIAL_DELIVERED`.
+  
+  **Hak Akses (RBAC):**
+  - PDC_STAFF (terdaftar pada PDC counter terkait)
+  - SUPER_ADMIN
+  
+  **Karakteristik Backorder:**
+  1. Hanya dapat dipicu jika pesanan asal berstatus `PARTIAL_DELIVERED`.
+  2. Kuantitas pesanan baru diset persis sebesar nilai `outstanding_quantity` item yang kurang.
+  3. Menyimpan relasi ke pesanan awal melalui `parent_order_id = <original_order_id>`.
+  4. Notes otomatis diisi: `"Backorder susulan untuk pesanan #..."`.
+}

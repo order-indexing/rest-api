@@ -1,0 +1,22 @@
+meta {
+  name: Get All Packages
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/packages
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~counter_id: {{COUNTER_ID}}
+  ~vehicle_id: {{VEHICLE_ID}}
+  ~is_active: true
+  ~search: AVANZA
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

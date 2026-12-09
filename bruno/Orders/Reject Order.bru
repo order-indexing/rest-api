@@ -1,0 +1,21 @@
+meta {
+  name: Reject Order
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/orders/7c9e6679-7425-40de-944b-e07fc1f90ae7/reject
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "reject_reason": "Stok bahan film tipe tertentu sedang kosong di gudang utama"
+  }
+}

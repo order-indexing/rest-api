@@ -1,0 +1,253 @@
+{
+  "skills": {
+    "api-design-principles": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "cd8889e86d651fbc7ec5f1cdf1920cdc0fa6bd2ca6ca01b8d93e9d2f6b54c7a6",
+      "installMode": "copy",
+      "skillPath": "plugins/backend-development/skills/api-design-principles/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "api-rate-limiting": {
+      "commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
+      "computedHash": "566609b2369c83403fa6d1687ac19c722dd1bd616a16a17d52b677ae2a74ed3c",
+      "installMode": "copy",
+      "skillPath": "skills/api-rate-limiting/SKILL.md",
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github"
+    },
+    "api-security-best-practices": {
+      "commit": "595eabf38537b79382c29f56f585cfc69e9052c9",
+      "computedHash": "37a80c0cbf22d07762159adbe81ee7e6cf34f82ce7583e2169cf2093d47de19c",
+      "installMode": "copy",
+      "skillPath": "skills/api-security-best-practices/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "api-testing": {
+      "commit": "5087a3461d49da76b1e794d9b0bfbd23f38dc75b",
+      "computedHash": "346aa121b33b19baf2503bd87f898f721065dccda32cf1d26eb07e7ad49198ef",
+      "installMode": "copy",
+      "skillPath": "skills/api-testing/SKILL.md",
+      "source": "petrkindlmann/qa-skills",
+      "sourceType": "github"
+    },
+    "api-versioning-policy": {
+      "commit": "0c4e206b1b5967619f9dfe47ca1a6b5e3182d0f9",
+      "computedHash": "8720b745649d148e6ee053742d624d7da9dd35ed0cffe51a14aae20fa11d0400",
+      "installMode": "copy",
+      "skillPath": "skills/api-versioning-policy/SKILL.md",
+      "source": "samber/developer-platform-skills",
+      "sourceType": "github"
+    },
+    "architecture-patterns": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "bfd02e3b52c08838d3a93ac17def96318a41a00f77798f162bfb78669d38e713",
+      "installMode": "copy",
+      "skillPath": "plugins/backend-development/skills/architecture-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "auth-implementation-patterns": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "c53f2130133d8e4f36ee586442d4aefd92fb356a205ee1e48c4a86f7911cbe56",
+      "installMode": "copy",
+      "skillPath": "plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "backend-architect": {
+      "commit": "27a9346ce806aff20f88e620f2a709881c18f90f",
+      "computedHash": "8e19429dd80f13687434a985c1b5bccbebed3a361f48107942d55c8238f32f10",
+      "installMode": "copy",
+      "skillPath": "skills/backend-architect/SKILL.md",
+      "source": "rmyndharis/antigravity-skills",
+      "sourceType": "github"
+    },
+    "clean-architecture": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "16c740b7d76c50c96cd007c76109c9a43ab22af7132bd434b8931c3235e45a97",
+      "installMode": "copy",
+      "skillPath": "clean-architecture/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "code-review": {
+      "commit": "9169c92c5e536f285f006f878095963b4afc675e",
+      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "database-architect": {
+      "commit": "27a9346ce806aff20f88e620f2a709881c18f90f",
+      "computedHash": "eeffb6d3cf88618f77fc1898855576a4b0b15b6471e8b8df8de11ae8ce40a16b",
+      "installMode": "copy",
+      "skillPath": "skills/database-architect/SKILL.md",
+      "source": "rmyndharis/antigravity-skills",
+      "sourceType": "github"
+    },
+    "database-design": {
+      "commit": "595eabf38537b79382c29f56f585cfc69e9052c9",
+      "computedHash": "96f2455b506c3221a3e253b8afd3d901c2c6606d3b0ece2c280db7945bb29235",
+      "installMode": "copy",
+      "skillPath": "skills/database-design/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "database-testing": {
+      "commit": "5087a3461d49da76b1e794d9b0bfbd23f38dc75b",
+      "computedHash": "7a60dd312a35f4ea0ba1e760beb772b9594d78ae940ea675b995b30e72890e22",
+      "installMode": "copy",
+      "skillPath": "skills/database-testing/SKILL.md",
+      "source": "petrkindlmann/qa-skills",
+      "sourceType": "github"
+    },
+    "dependency-supply-chain-security": {
+      "commit": "c0b4abbf50f2bab3c0b4ba404ac9c04355fb0223",
+      "computedHash": "127461f1cceb82e2f9bba5afb1ab5c48634134ea58c508b947946b8b252c6a85",
+      "installMode": "copy",
+      "skillPath": "dependency-security/SKILL.md",
+      "source": "harperaa/secure-claude-skills",
+      "sourceType": "github"
+    },
+    "engineering-security-engineer": {
+      "commit": "0c9ba14756abcd07f109728458f78201cd770969",
+      "computedHash": "a568717c393910a899da545ff59834c980a228df677d1d8cf17377a0233db78f",
+      "installMode": "copy",
+      "skillPath": "skills/engineering-security-engineer/SKILL.md",
+      "source": "PeterHdd/agent-skills",
+      "sourceType": "github"
+    },
+    "engineering-senior-developer": {
+      "commit": "0c9ba14756abcd07f109728458f78201cd770969",
+      "computedHash": "24792f036b2616fe88f03278b27a05ec0a089ba1a10df6d6a6bd92b13528b8d3",
+      "installMode": "copy",
+      "skillPath": "skills/engineering-senior-developer/SKILL.md",
+      "source": "PeterHdd/agent-skills",
+      "sourceType": "github"
+    },
+    "expressjs-development": {
+      "commit": "1861cc9720d5656410415e5c19b06bef3e4609e8",
+      "computedHash": "d33fe67e64744ca70559c94ddd4411e93316f9f6e1dfe318f75ddc5dc5a1057d",
+      "installMode": "copy",
+      "skillPath": "plugins/luxor-backend-toolkit/skills/expressjs-development/SKILL.md",
+      "source": "manutej/luxor-claude-marketplace",
+      "sourceType": "github"
+    },
+    "input-validation-sanitization-auditor": {
+      "commit": "79ea6af485698b31060b63f0066f712560757b29",
+      "computedHash": "d146e98420b4ca8d2f38bfd6559d7fa69ba7ca68b355a7caa1b8a66cc99e84b3",
+      "installMode": "copy",
+      "skillPath": "security/input-validation-sanitization-auditor/SKILL.md",
+      "source": "patricio0312rev/skills",
+      "sourceType": "github"
+    },
+    "nodejs-backend-patterns": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "e478380e9c9d245d0c4caf6574d00934aca71fc62101e571262cdd26f958f4f1",
+      "skillPath": "plugins/javascript-typescript/skills/nodejs-backend-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "nodejs-express-skill": {
+      "commit": "bee4cfce58544ee4cb602cd12a4be61ee8956886",
+      "computedHash": "fd4800f12c566ce7a84e5d924f312a15724f1edb4640b3d3d8724568b2fe2c4d",
+      "installMode": "copy",
+      "skillPath": "skills/backend/nodejs/express/SKILL.md",
+      "source": "j4flmao/agent-skills",
+      "sourceType": "github"
+    },
+    "nodejs-performance": {
+      "commit": "4776b322408d6f7a6e0c60fae664a35f54a7a1f7",
+      "computedHash": "abdec78aa79475173d0e48417225aed8ebcd4cd5b54969cea4334fd2a62acee7",
+      "installMode": "copy",
+      "skillPath": "nodejs-performance/SKILL.md",
+      "source": "microlinkhq/skills",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-audit": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-debt": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "6bcafbbd5d7ab3c09fbe1b040c2c8f3d0aae3c7e6e24339be253af354ab5cacd",
+      "skillPath": "skills/ponytail-debt/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-gain": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "8dc7d5a5314e0720ff2e2b740486314b4607765181ede820f6b7e86a3d5fd814",
+      "skillPath": "skills/ponytail-gain/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-help": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "decfe28950443ddc04cf06badab1ebe325d149bc7dccdd3ce43ff8be27d92103",
+      "skillPath": "skills/ponytail-help/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "ponytail-review": {
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458",
+      "skillPath": "skills/ponytail-review/SKILL.md",
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
+    },
+    "postgresql-optimization": {
+      "commit": "a79765242d31b158ce279f11a88f7eb155a52aea",
+      "computedHash": "1a73e6ec361ca3841d488983c42ed41699c51904682cd0b0c6b8a2b8423eb9fe",
+      "installMode": "copy",
+      "skillPath": "skills/postgresql-optimization/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "production-readiness": {
+      "commit": "6b169e1500457cb6f4828ec4cd98bb5205db3ca0",
+      "computedHash": "4385b2ef4b9cbe48ee7cc6d8c786a6fa0ec270d3249711fee1c23e0ef4159cf6",
+      "installMode": "copy",
+      "skillPath": "production-readiness/SKILL.md",
+      "source": "magnus919/agent-skills",
+      "sourceType": "github"
+    },
+    "sql-optimization-patterns": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "99731ea4f27308d7082ae2931a08159e6e91352a5b7658b0b1f68a9e677abd4c",
+      "installMode": "copy",
+      "skillPath": "plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "typescript-pro": {
+      "commit": "a9c76ea7dd65cf16ab1f035273a96baecd784a32",
+      "computedHash": "d5c7d03bf9a6c525cb5c168021a9cbea34f2566f2481c2f3723bee0c7daa788d",
+      "installMode": "copy",
+      "skillPath": "plugin/skills/typescript-pro/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "vitest": {
+      "commit": "891e3274dce6202665d6ad8bf5c5e629c102f31f",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
+      "skillPath": "skills/vitest/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,19 @@
+meta {
+  name: Get Counter Stocks
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/inventory-items/stocks
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Daftar stok inventory per counter (`PDC_STAFF` ter-scope ke counter miliknya).
+}

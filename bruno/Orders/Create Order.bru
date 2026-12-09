@@ -1,0 +1,59 @@
+meta {
+  name: Create Order
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "counter_id": "8b51d3b2-7e04-4c55-9b2f-2d9396f4e661",
+    "notes": "Pesanan paket film kustom dan retur box kosong",
+    "parent_order_id": null,
+    "film_requests": [
+      {
+        "package_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+        "unit_quantity": 2,
+        "custom_positions": [
+          {
+            "package_position_id": "11111111-2222-3333-4444-555555555555",
+            "quantity": 3
+          },
+          {
+            "package_position_id": "22222222-3333-4444-5555-666666666666",
+            "quantity": 0
+          }
+        ]
+      }
+    ],
+    "inventory_items": [
+      {
+        "inventory_item_id": "e9f8a7b6-c5d4-4e3f-2a1b-0c9d8e7f6a5b",
+        "quantity": 5
+      }
+    ],
+    "box_return_ids": [
+      "c1d2e3f4-a5b6-7c8d-9e0f-1a2b3c4d5e6f"
+    ]
+  }
+}
+
+docs {
+  Membuat pesanan baru oleh Counter Officer (PDC) atau Super Admin.
+  
+  **Aturan Bisnis (v2.2):**
+  1. **Zero Suppression:** Posisi dengan `quantity: 0` pada `custom_positions` tidak akan disimpan ke tabel database `order_film_details`.
+  2. **Custom Quantity:** Posisi dengan `quantity > 0` disimpan sebagai kuantitas kustom.
+  3. **Default Package:** Posisi yang tidak dicantumkan di `custom_positions` akan dihitung default oleh database trigger (`unit_quantity * quantity_per_unit`).
+  4. **Fleksibilitas Item:** Mendukung pesanan paket film saja, pesanan inventory saja, atau gabungan keduanya.
+  5. **Box Return:** Box yang didaftarkan di `box_return_ids` wajib berstatus `AT_PDC` dan berada di PDC counter tersebut.
+}

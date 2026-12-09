@@ -1,0 +1,23 @@
+meta {
+  name: Update Package Position
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/packages/{{PACKAGE_ID}}/positions/{{POSITION_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "quantity_per_unit": 2,
+    "sort_order": 1,
+    "is_active": true
+  }
+}

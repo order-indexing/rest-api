@@ -1,0 +1,26 @@
+meta {
+  name: Resolve Inventory Complaint
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/inventory-complaints/{{COMPLAINT_ID}}/resolve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "status": "WILL_REPLACE",
+    "resolution_notes": "Akan dikirimkan unit pengganti pada order berikutnya"
+  }
+}
+
+docs {
+  Resolusi komplain inventory oleh `SUPERVISOR` / `SUPER_ADMIN` (`WILL_REPLACE` / `STOCK_ADJUSTMENT` / `REJECTED`).
+}

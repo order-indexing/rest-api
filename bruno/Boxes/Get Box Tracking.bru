@@ -1,0 +1,19 @@
+meta {
+  name: Get Box Tracking
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/boxes/{{BOX_ID}}/tracking
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  360° Box Tracking: status terkini + timeline movement + pemakaian outbound & material return.
+}

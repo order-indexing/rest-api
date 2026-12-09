@@ -1,0 +1,27 @@
+meta {
+  name: Assign Material Returns to Stop
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/deliveries/stops/{{STOP_ID}}/material-returns
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "material_return_ids": [
+      "{{MATERIAL_RETURN_ID}}"
+    ]
+  }
+}
+
+docs {
+  Tempel/angkut Material Return (batch) ke Trip Stop via RPC `fn_pickup_material_returns_batch`. Status retur -> `IN_TRANSIT`.
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Create Film Product
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/film-products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "brand": "3M",
+    "type_code": "BB-20",
+    "name": "3M Black Beauty 20%",
+    "is_active": true
+  }
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Create Package Position
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/packages/{{PACKAGE_ID}}/positions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "position_name": "Sunroof",
+    "quantity_per_unit": 1,
+    "film_product_id": "{{FILM_PRODUCT_ID}}",
+    "sort_order": 3,
+    "is_active": true
+  }
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Request Attachment Upload URL
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/attachments/upload-url
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "module_name": "material_returns",
+    "file_name": "bukti-rusak.jpg",
+    "content_type": "image/jpeg",
+    "file_size": 512000
+  }
+}
+
+docs {
+  Generate signed upload URL ke bucket `wms-attachments` (hanya gambar JPG/PNG/WEBP maksimal 5 MB).
+}

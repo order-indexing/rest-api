@@ -1,0 +1,21 @@
+meta {
+  name: Assign Role
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/users/f87488ae-35c6-4fa6-aef2-2ace83ae0c21/role
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "role_id": "44699218-9d10-4229-a6b0-f097897b548e"
+  }
+}

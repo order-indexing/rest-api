@@ -1,0 +1,22 @@
+meta {
+  name: Update Counter
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/counters/{{COUNTER_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "PDC Jakarta Barat",
+    "is_active": false
+  }
+}

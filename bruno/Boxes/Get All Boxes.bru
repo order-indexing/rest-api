@@ -1,0 +1,21 @@
+meta {
+  name: Get All Boxes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/boxes
+  body: none
+  auth: bearer
+}
+
+params:query {
+  ~status: AVAILABLE
+  ~counter_id: {{COUNTER_ID}}
+  ~search: BOX
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}

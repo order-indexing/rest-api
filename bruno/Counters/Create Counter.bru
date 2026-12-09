@@ -1,0 +1,25 @@
+meta {
+  name: Create Counter
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/counters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "type": "PDC",
+    "code": "PDC-JKT-01",
+    "name": "PDC Jakarta",
+    "location_id": "{{LOCATION_ID}}",
+    "is_active": true
+  }
+}

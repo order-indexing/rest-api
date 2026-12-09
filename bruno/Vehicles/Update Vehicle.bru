@@ -1,0 +1,23 @@
+meta {
+  name: Update Vehicle
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/vehicles/{{VEHICLE_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "code": "AVANZA-2022-G",
+    "name": "Toyota All New Avanza 1.5 G",
+    "is_active": true
+  }
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Update Package
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/packages/{{PACKAGE_ID}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "name": "Paket Film Avanza 2022 Premium",
+    "is_active": true
+  }
+}

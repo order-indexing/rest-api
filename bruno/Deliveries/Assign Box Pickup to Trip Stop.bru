@@ -1,0 +1,35 @@
+meta {
+  name: Assign Box Pickup to Trip Stop
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}/api/v1/deliveries/stops/{{STOP_ID}}/box-pickups
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "order_box_return_ids": [
+      "4d5e6f7a-8b9c-0d1e-2f3a-4b5c6d7e8f9a"
+    ]
+  }
+}
+
+docs {
+  Endpoint kanonis pickup box kosong 1-langkah (batch) di PDC stop via RPC `fn_pickup_box_returns_batch`.
+
+  **Efek:**
+  - `is_picked_up = true`, `picked_up_at = now()`
+  - Status `container_boxes` berubah `AT_PDC -> TRANSIT`.
+
+  **Hak Akses (RBAC):**
+  - DRIVER (trip miliknya)
+  - SUPER_ADMIN
+}

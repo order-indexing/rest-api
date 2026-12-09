@@ -1,0 +1,26 @@
+meta {
+  name: Fill Box Contents
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{BASE_URL}}/api/v1/orders/{{ORDER_ID}}/boxes/{{BOX_USAGE_ID}}/contents
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "order_film_detail_id": "f1e2d3c4-b5a6-7890-1234-56789abcdef0",
+        "quantity": 3
+      }
+    ]
+  }
+}

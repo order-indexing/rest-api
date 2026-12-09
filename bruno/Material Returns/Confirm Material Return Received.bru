@@ -1,0 +1,19 @@
+meta {
+  name: Confirm Material Return Received
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{BASE_URL}}/api/v1/material-returns/{{MATERIAL_RETURN_ID}}/confirm-received
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Konfirmasi fisik retur material tiba di Warehouse (`IN_TRANSIT -> RECEIVED_AT_WAREHOUSE`).
+}

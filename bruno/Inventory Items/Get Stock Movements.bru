@@ -1,0 +1,19 @@
+meta {
+  name: Get Stock Movements
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{BASE_URL}}/api/v1/inventory-items/{{INVENTORY_ITEM_ID}}/movements
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{TOKEN}}
+}
+
+docs {
+  Ledger histori mutasi stok item inventory per counter.
+}
