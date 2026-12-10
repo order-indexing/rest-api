@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach, Mock } from 'vitest';
-import { Request, Response, NextFunction } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
+import request from 'supertest';
 import { z } from 'zod';
 import { AppError, errorHandler, mapRpcError, notFoundHandler } from './error.middleware';
 
@@ -100,5 +101,39 @@ describe('error.middleware', () => {
     );
     expect(mapRpcError({ message: 'Order harus berstatus PENDING' }).statusCode).toBe(422);
     expect(mapRpcError({ message: 'Kesalahan input lain' }).statusCode).toBe(400);
+  });
+
+  it('errorHandler returns 415 for encoding.unsupported and 413 for entity.too.large', () => {
+    errorHandler(
+      { type: 'encoding.unsupported', status: 415 },
+      mockReq as Request,
+      mockRes as Response,
+      nextMock,
+    );
+    expect(statusMock).toHaveBeenCalledWith(415);
+
+    errorHandler(
+      { type: 'entity.too.large', status: 413 },
+      mockReq as Request,
+      mockRes as Response,
+      nextMock,
+    );
+    expect(statusMock).toHaveBeenLastCalledWith(413);
+  });
+
+  it('rejects Brotli-compressed request body with 415 when inflate: false', async () => {
+    const testApp = express();
+    testApp.use(express.json({ limit: '1mb', inflate: false }));
+    testApp.post('/test', (req, res) => res.json({ body: req.body }));
+    testApp.use(errorHandler);
+
+    const res = await request(testApp)
+      .post('/test')
+      .set('Content-Type', 'application/json')
+      .set('Content-Encoding', 'br')
+      .send('malformed-brotli-payload');
+
+    expect(res.status).toBe(415);
+    expect(res.body.error).toContain('Content-Encoding');
   });
 });

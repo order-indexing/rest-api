@@ -80,6 +80,18 @@ export const errorHandler = (err: unknown, req: Request, res: Response, _next: N
     return res.status(400).json({ error: 'Format JSON pada request body tidak valid' });
   }
 
+  if (err && typeof err === 'object' && 'type' in err) {
+    const errType = (err as { type?: unknown }).type;
+    if (errType === 'encoding.unsupported') {
+      return res
+        .status(415)
+        .json({ error: 'Content-Encoding terkompresi pada request body tidak didukung' });
+    }
+    if (errType === 'entity.too.large') {
+      return res.status(413).json({ error: 'Ukuran request body melebihi batas maksimal 1 MB' });
+    }
+  }
+
   const requestId = res.getHeader('X-Request-Id');
   // eslint-disable-next-line no-console
   console.error(`[Unhandled Error] ${req.method} ${req.originalUrl} requestId=${requestId}`, err);

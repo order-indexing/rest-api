@@ -15,7 +15,7 @@
   "type": "commonjs",
   "main": "dist/index.js",
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "ts-node-dev -r tsconfig-paths/register --respawn --transpile-only src/index.ts",
