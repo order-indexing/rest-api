@@ -9,7 +9,7 @@
 - **Database & Auth:** Supabase (PostgreSQL 16 + Supabase Auth + Supabase Storage). Backend connects via `@supabase/supabase-js` using `SUPABASE_SERVICE_ROLE_KEY`.
 - **Notifications:** Firebase Admin SDK (`firebase-admin`) for FCM push notifications.
 - **Validation & Testing:** Zod `4.x` (`zod@^4.4.3`), Vitest `4.x`, Supertest, ESLint + Prettier.
-- **Deployment:** Vercel Serverless (`vercel.json` routing all requests to `src/index.ts`).
+- **Deployment:** Vercel Serverless (`vercel.json` using native `framework: "express"` preset with entrypoint `src/index.ts` & default export `app`).
 
 ---
 

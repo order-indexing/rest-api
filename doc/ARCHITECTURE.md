@@ -20,7 +20,7 @@ flowchart TB
 
 - **Backend Framework:** Express `5.2.x` + TypeScript `5.3.x` (`CommonJS`, `@/*` path alias ke `src/*`).
 - **Database Access:** `@supabase/supabase-js` menggunakan `SUPABASE_SERVICE_ROLE_KEY`. Semua operasi transaksi lintas-tabel dan mutasi kritikal berjalan melalui **PostgreSQL RPC (`supabase.rpc(...)`)** untuk menjamin atomisitas ACID sekaligus menginjeksi `app.current_user_id`.
-- **Deployment:** Vercel (`vercel.json` mengarahkan seluruh request ke `src/index.ts`; export default `app`).
+- **Deployment:** Vercel (`vercel.json` menggunakan preset native `framework: "express"` dengan entrypoint `src/index.ts` & export default `app`).
 
 ---
 
