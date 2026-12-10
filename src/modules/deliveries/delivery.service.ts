@@ -1,10 +1,7 @@
-import { supabase } from '@/config/supabase';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { buildPagination, parsePagination } from '@/utils/pagination';
-import {
-  sendNotification,
-  sendNotificationToRole,
-} from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { buildPagination, parsePagination } from '../../utils/pagination';
+import { sendNotification, sendNotificationToRole } from '../notifications/notifications.service';
 import { DeliveryTrip, TripStopBoxPickup } from './delivery.interface';
 import {
   AssignMaterialReturnsBatchDTO,

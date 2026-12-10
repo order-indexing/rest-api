@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { STORAGE_CONFIG } from '@/config/storage';
+import { STORAGE_CONFIG } from '../../config/storage';
 
 export const attachmentModuleEnum = z.enum([
   'order_receivings',

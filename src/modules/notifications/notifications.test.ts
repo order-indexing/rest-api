@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import * as notificationsService from './notifications.service';
-import { supabase } from '@/config/supabase';
+import { supabase } from '../../config/supabase';
 import { registerTokenSchema, unregisterTokenSchema } from './notifications.schema';
 import { ZodError } from 'zod';
 
 // Mock supabase client
-vi.mock('@/config/supabase', () => {
+vi.mock('../../config/supabase', () => {
   const selectMock = vi.fn().mockReturnThis();
   const singleMock = vi.fn().mockResolvedValue({ data: {}, error: null });
   const inMock = vi.fn().mockReturnThis();

@@ -4,8 +4,8 @@ import {
   assertCheckerContext,
   assertCounterAccess,
   getUserCounterIds,
-} from '@/middlewares/auth.middleware';
-import { assertUuid } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { assertUuid } from '../../utils/validate';
 import * as packageService from './package.service';
 import {
   createPackageSchema,

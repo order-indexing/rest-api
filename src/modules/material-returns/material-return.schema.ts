@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { attachmentInputItemSchema } from '@/modules/attachments/attachment.schema';
+import { attachmentInputItemSchema } from '../attachments/attachment.schema';
 
 export const returnStatusEnum = z.enum(['PENDING', 'IN_TRANSIT', 'RECEIVED_AT_WAREHOUSE']);
 

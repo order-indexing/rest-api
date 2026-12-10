@@ -1,12 +1,12 @@
-import { supabase } from '@/config/supabase';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { buildPagination, parsePagination } from '@/utils/pagination';
-import { verifyAndResolveStorageAttachments } from '@/modules/attachments/attachment.service';
+import { supabase } from '../../config/supabase';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { buildPagination, parsePagination } from '../../utils/pagination';
+import { verifyAndResolveStorageAttachments } from '../attachments/attachment.service';
 import {
   sendNotification,
   sendNotificationToRole,
   sendNotificationToUsers,
-} from '@/modules/notifications/notifications.service';
+} from '../notifications/notifications.service';
 import { MaterialReturn } from './material-return.interface';
 import {
   CreateMaterialReturnDTO,

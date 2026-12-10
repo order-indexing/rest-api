@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { assertUuid, parseOrThrow, sanitizePostgrestSearch } from './validate';
-import { AppError } from '@/middlewares/error.middleware';
+import { AppError } from '../middlewares/error.middleware';
 
 describe('validate utilities', () => {
   it('assertUuid accepts valid v4 UUID and rejects malformed IDs', () => {

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@/middlewares/auth.middleware';
+import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
 import * as boxController from './box.controller';
 
 const router = Router();

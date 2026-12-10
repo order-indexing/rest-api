@@ -3,10 +3,10 @@ import {
   AuthRequest,
   assertCheckerContext,
   resolvePdcCounterScope,
-} from '@/middlewares/auth.middleware';
-import { AppError } from '@/middlewares/error.middleware';
-import * as orderService from '@/modules/orders/order.service';
-import { assertUuid, parseOrThrow } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { AppError } from '../../middlewares/error.middleware';
+import * as orderService from '../orders/order.service';
+import { assertUuid, parseOrThrow } from '../../utils/validate';
 import { createReceivingSchema } from './receiving.schema';
 import * as receivingService from './receiving.service';
 

@@ -1,6 +1,6 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
-import { buildPagination, parsePagination } from '@/utils/pagination';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
+import { buildPagination, parsePagination } from '../../utils/pagination';
 import { AuditLog } from './audit-log.interface';
 import { AuditLogFilterDTO } from './audit-log.schema';
 

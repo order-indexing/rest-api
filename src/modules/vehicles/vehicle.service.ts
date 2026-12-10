@@ -1,8 +1,8 @@
 import crypto from 'crypto';
-import { supabase } from '@/config/supabase';
-import { AllowedMimeType, STORAGE_CONFIG } from '@/config/storage';
-import { AppError } from '@/middlewares/error.middleware';
-import { sanitizePostgrestSearch } from '@/utils/validate';
+import { supabase } from '../../config/supabase';
+import { AllowedMimeType, STORAGE_CONFIG } from '../../config/storage';
+import { AppError } from '../../middlewares/error.middleware';
+import { sanitizePostgrestSearch } from '../../utils/validate';
 import {
   ConfirmVehicleImageUploadDTO,
   CreateVehicleDTO,

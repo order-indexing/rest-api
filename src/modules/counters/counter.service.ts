@@ -1,5 +1,5 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
 import { CreateCounterDTO, UpdateCounterDTO } from './counter.schema';
 import { Counter } from './counter.interface';
 

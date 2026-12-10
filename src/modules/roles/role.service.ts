@@ -1,5 +1,5 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
 import { Role } from './role.interface';
 
 export async function getActiveRoles(): Promise<Role[]> {

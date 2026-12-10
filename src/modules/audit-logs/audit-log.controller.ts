@@ -1,6 +1,6 @@
 import { NextFunction, Response } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
-import { parseOrThrow } from '@/utils/validate';
+import { AuthRequest } from '../../middlewares/auth.middleware';
+import { parseOrThrow } from '../../utils/validate';
 import { auditLogFilterSchema } from './audit-log.schema';
 import * as auditLogService from './audit-log.service';
 

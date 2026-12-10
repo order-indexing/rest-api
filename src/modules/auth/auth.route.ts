@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { requireAuth, requireAuthAllowUnapproved } from '@/middlewares/auth.middleware';
-import { authRateLimiter } from '@/middlewares/rate-limit.middleware';
+import { requireAuth, requireAuthAllowUnapproved } from '../../middlewares/auth.middleware';
+import { authRateLimiter } from '../../middlewares/rate-limit.middleware';
 import * as authController from './auth.controller';
 
 const router = Router();

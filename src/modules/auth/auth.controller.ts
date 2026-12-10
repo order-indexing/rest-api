@@ -1,6 +1,6 @@
 import { isIP } from 'net';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as authService from './auth.service';
 import { registerAuthSchema } from './auth.schema';
 

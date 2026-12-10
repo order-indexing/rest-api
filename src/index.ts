@@ -1,9 +1,9 @@
 import crypto from 'crypto';
 import express from 'express';
 import dotenv from 'dotenv';
-import '@/config/firebase';
-import { errorHandler, notFoundHandler } from '@/middlewares/error.middleware';
-import { globalApiRateLimiter } from '@/middlewares/rate-limit.middleware';
+import './config/firebase';
+import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
+import { globalApiRateLimiter } from './middlewares/rate-limit.middleware';
 
 dotenv.config();
 
@@ -76,25 +76,25 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb', inflate: false }));
 app.use('/api/v1', globalApiRateLimiter);
 
-import authRoutes from '@/modules/auth/auth.route';
-import userRoutes from '@/modules/users/user.route';
-import notificationsRoutes from '@/modules/notifications/notifications.route';
-import deliveryLocationRoutes from '@/modules/delivery-locations/delivery-location.route';
-import counterRoutes from '@/modules/counters/counter.route';
-import roleRoutes from '@/modules/roles/role.route';
-import boxRoutes from '@/modules/boxes/box.route';
-import fleetVehicleRoutes from '@/modules/fleet-vehicles/fleet-vehicle.route';
-import inventoryItemRoutes from '@/modules/inventory-items/inventory-item.route';
-import vehicleRoutes from '@/modules/vehicles/vehicle.route';
-import filmProductRoutes from '@/modules/film-products/film-product.route';
-import packageRoutes from '@/modules/packages/package.route';
-import orderRoutes from '@/modules/orders/order.route';
-import deliveryRoutes from '@/modules/deliveries/delivery.route';
-import receivingRoutes from '@/modules/receivings/receiving.route';
-import materialReturnRoutes from '@/modules/material-returns/material-return.route';
-import inventoryComplaintRoutes from '@/modules/inventory-complaints/inventory-complaint.route';
-import attachmentRoutes from '@/modules/attachments/attachment.route';
-import auditLogRoutes from '@/modules/audit-logs/audit-log.route';
+import authRoutes from './modules/auth/auth.route';
+import userRoutes from './modules/users/user.route';
+import notificationsRoutes from './modules/notifications/notifications.route';
+import deliveryLocationRoutes from './modules/delivery-locations/delivery-location.route';
+import counterRoutes from './modules/counters/counter.route';
+import roleRoutes from './modules/roles/role.route';
+import boxRoutes from './modules/boxes/box.route';
+import fleetVehicleRoutes from './modules/fleet-vehicles/fleet-vehicle.route';
+import inventoryItemRoutes from './modules/inventory-items/inventory-item.route';
+import vehicleRoutes from './modules/vehicles/vehicle.route';
+import filmProductRoutes from './modules/film-products/film-product.route';
+import packageRoutes from './modules/packages/package.route';
+import orderRoutes from './modules/orders/order.route';
+import deliveryRoutes from './modules/deliveries/delivery.route';
+import receivingRoutes from './modules/receivings/receiving.route';
+import materialReturnRoutes from './modules/material-returns/material-return.route';
+import inventoryComplaintRoutes from './modules/inventory-complaints/inventory-complaint.route';
+import attachmentRoutes from './modules/attachments/attachment.route';
+import auditLogRoutes from './modules/audit-logs/audit-log.route';
 
 app.get('/health', (_req, res) => {
   res.json({

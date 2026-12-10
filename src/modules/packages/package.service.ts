@@ -1,6 +1,6 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
-import { sanitizePostgrestSearch } from '@/utils/validate';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
+import { sanitizePostgrestSearch } from '../../utils/validate';
 import {
   CreatePackageDTO,
   CreatePositionDTO,

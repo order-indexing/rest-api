@@ -1,5 +1,5 @@
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as templateService from './template.service';
 import { createTemplateSchema } from './template.schema';
 

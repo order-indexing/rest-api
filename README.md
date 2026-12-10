@@ -57,7 +57,7 @@ REST API backend for **Ordinex Warehouse Distribution Management System (WMS)** 
 | `npm run lint:fix` | Run ESLint with `--fix` |
 | `npm run format` | Format files with Prettier |
 | `npm test` | Run Vitest unit test suite (`vitest run src`) |
-| `npm run build` | Compile TypeScript (`tsc && tsc-alias`) |
+| `npm run build` | Compile TypeScript (`tsc`) |
 | `npm start` | Start compiled production server (`node dist/index.js`) |
 
 ## Documentation Index

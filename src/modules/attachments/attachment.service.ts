@@ -1,7 +1,7 @@
 import crypto from 'crypto';
-import { supabase } from '@/config/supabase';
-import { AllowedMimeType, STORAGE_CONFIG } from '@/config/storage';
-import { AppError } from '@/middlewares/error.middleware';
+import { supabase } from '../../config/supabase';
+import { AllowedMimeType, STORAGE_CONFIG } from '../../config/storage';
+import { AppError } from '../../middlewares/error.middleware';
 import {
   Attachment,
   AttachmentInputItem,

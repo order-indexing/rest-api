@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeHttpUrl } from '@/utils/validate';
+import { isSafeHttpUrl } from '../../utils/validate';
 
 export const updateMeSchema = z
   .object({

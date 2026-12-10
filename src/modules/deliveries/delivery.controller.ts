@@ -3,8 +3,8 @@ import {
   AuthRequest,
   getUserLocationIds,
   resolvePdcCounterScope,
-} from '@/middlewares/auth.middleware';
-import { assertUuid, parseOrThrow } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { assertUuid, parseOrThrow } from '../../utils/validate';
 import {
   assignMaterialReturnsBatchSchema,
   assignOrderToStopSchema,

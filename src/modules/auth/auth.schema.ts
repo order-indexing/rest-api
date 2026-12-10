@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeHttpUrl } from '@/utils/validate';
+import { isSafeHttpUrl } from '../../utils/validate';
 
 export const registerAuthSchema = z.object({
   username: z.string().trim().min(3, 'username minimal 3 karakter').max(50),

@@ -1,5 +1,5 @@
 import { NextFunction, Response } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as notificationsService from './notifications.service';
 import { registerTokenSchema, unregisterTokenSchema } from './notifications.schema';
 

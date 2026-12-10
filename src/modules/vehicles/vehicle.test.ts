@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import {
   confirmImageUpload,
   createVehicle,
@@ -8,7 +8,7 @@ import {
   requestImageUploadUrl,
   updateVehicle,
 } from './vehicle.controller';
-import { supabase } from '@/config/supabase';
+import { supabase } from '../../config/supabase';
 
 const VEHICLE_ID = '11111111-1111-4111-8111-111111111111';
 const NEW_FILE_UUID = '22222222-2222-4222-8222-222222222222';
@@ -28,7 +28,7 @@ const {
   mockGetPublicUrl: vi.fn(),
 }));
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: mockFrom,
     storage: {

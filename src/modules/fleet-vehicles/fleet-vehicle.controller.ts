@@ -3,8 +3,8 @@ import {
   AuthRequest,
   assertCheckerContext,
   getUserLocationIds,
-} from '@/middlewares/auth.middleware';
-import { assertUuid } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { assertUuid } from '../../utils/validate';
 import * as fleetService from './fleet-vehicle.service';
 import {
   createFleetVehicleSchema,

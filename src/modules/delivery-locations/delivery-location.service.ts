@@ -1,5 +1,5 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
 import { CreateDeliveryLocationDTO, UpdateDeliveryLocationDTO } from './delivery-location.schema';
 import { DeliveryLocation } from './delivery-location.interface';
 

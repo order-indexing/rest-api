@@ -1,8 +1,8 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
-import { buildPagination } from '@/utils/pagination';
-import { sanitizePostgrestSearch } from '@/utils/validate';
-import { sendNotification } from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
+import { buildPagination } from '../../utils/pagination';
+import { sanitizePostgrestSearch } from '../../utils/validate';
+import { sendNotification } from '../notifications/notifications.service';
 import { ApproveUserDTO, ListUsersQueryDTO, UpdateMeDTO } from './user.schema';
 import { UserProfile } from './user.interface';
 

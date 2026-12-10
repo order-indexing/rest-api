@@ -1,4 +1,4 @@
-import { supabase } from '@/config/supabase';
+import { supabase } from '../../config/supabase';
 import { getApps } from 'firebase-admin/app';
 import { getMessaging, MulticastMessage, SendResponse } from 'firebase-admin/messaging';
 import { RegisterTokenDTO } from './notifications.schema';

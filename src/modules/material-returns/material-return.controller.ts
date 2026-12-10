@@ -3,8 +3,8 @@ import {
   AuthRequest,
   assertCounterAccess,
   resolvePdcCounterScope,
-} from '@/middlewares/auth.middleware';
-import { assertUuid, parseOrThrow } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { assertUuid, parseOrThrow } from '../../utils/validate';
 import {
   createMaterialReturnSchema,
   materialReturnFilterSchema,

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import { createCounter, deleteCounter, getCounters, getCounterById } from './counter.controller';
-import { supabase } from '@/config/supabase';
+import { supabase } from '../../config/supabase';
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: vi.fn(),
   },

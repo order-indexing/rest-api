@@ -1,7 +1,7 @@
-import { supabase } from '@/config/supabase';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { verifyAndResolveStorageAttachments } from '@/modules/attachments/attachment.service';
-import { sendNotificationToRole } from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { verifyAndResolveStorageAttachments } from '../attachments/attachment.service';
+import { sendNotificationToRole } from '../notifications/notifications.service';
 import { CreateReceivingResult, OrderReceiving } from './receiving.interface';
 import { CreateReceivingDTO } from './receiving.schema';
 

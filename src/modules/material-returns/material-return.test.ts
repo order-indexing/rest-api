@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as materialReturnController from './material-return.controller';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
@@ -29,7 +29,7 @@ const {
   mockSendToUsers: vi.fn(),
 }));
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: mockFrom,
     rpc: mockRpc,
@@ -43,7 +43,7 @@ vi.mock('@/config/supabase', () => ({
   },
 }));
 
-vi.mock('@/modules/notifications/notifications.service', () => ({
+vi.mock('../notifications/notifications.service', () => ({
   sendNotification: mockSend.mockResolvedValue(undefined),
   sendNotificationToUsers: mockSendToUsers.mockResolvedValue(undefined),
   sendNotificationToRole: mockSendToRole.mockResolvedValue(undefined),

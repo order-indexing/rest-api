@@ -3,8 +3,8 @@ import {
   AuthRequest,
   assertCounterAccess,
   resolvePdcCounterScope,
-} from '@/middlewares/auth.middleware';
-import { assertUuid } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { assertUuid } from '../../utils/validate';
 import * as inventoryService from './inventory-item.service';
 import {
   adjustmentStockSchema,

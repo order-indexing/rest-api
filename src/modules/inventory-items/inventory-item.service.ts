@@ -1,8 +1,8 @@
-import { supabase } from '@/config/supabase';
-import { STORAGE_CONFIG, AllowedMimeType } from '@/config/storage';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { buildPagination } from '@/utils/pagination';
-import { sanitizePostgrestSearch } from '@/utils/validate';
+import { supabase } from '../../config/supabase';
+import { STORAGE_CONFIG, AllowedMimeType } from '../../config/storage';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { buildPagination } from '../../utils/pagination';
+import { sanitizePostgrestSearch } from '../../utils/validate';
 import {
   AdjustmentStockDTO,
   ConfirmImageUploadDTO,

@@ -1,11 +1,11 @@
-import { supabase } from '@/config/supabase';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { buildPagination, parsePagination } from '@/utils/pagination';
-import { sanitizePostgrestSearch, UUID_REGEX } from '@/utils/validate';
+import { supabase } from '../../config/supabase';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { buildPagination, parsePagination } from '../../utils/pagination';
+import { sanitizePostgrestSearch, UUID_REGEX } from '../../utils/validate';
 import {
   sendNotificationToRole,
   sendNotificationToUsers,
-} from '@/modules/notifications/notifications.service';
+} from '../notifications/notifications.service';
 import {
   BoxHistoryEntry,
   BoxReturnUsageHistoryEntry,

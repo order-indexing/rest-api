@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { STORAGE_CONFIG } from '@/config/storage';
-import { optionalSafeHttpUrlSchema } from '@/utils/validate';
+import { STORAGE_CONFIG } from '../../config/storage';
+import { optionalSafeHttpUrlSchema } from '../../utils/validate';
 
 export const vehicleFilterSchema = z.object({
   is_active: z.enum(['true', 'false', '1', '0', 'all']).optional(),

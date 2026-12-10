@@ -1,23 +1,23 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import { register, loginAudit } from './auth.controller';
 import * as authService from './auth.service';
-import { supabase } from '@/config/supabase';
-import { logAudit } from '@/utils/audit-logger';
-import { sendNotificationToRole } from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { logAudit } from '../../utils/audit-logger';
+import { sendNotificationToRole } from '../notifications/notifications.service';
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: vi.fn(),
   },
 }));
 
-vi.mock('@/utils/audit-logger', () => ({
+vi.mock('../../utils/audit-logger', () => ({
   logAudit: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/modules/notifications/notifications.service', () => ({
+vi.mock('../notifications/notifications.service', () => ({
   sendNotificationToRole: vi.fn().mockResolvedValue(undefined),
 }));
 

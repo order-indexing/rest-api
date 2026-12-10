@@ -9,14 +9,14 @@ import {
   requireRole,
   resolvePdcCounterScope,
 } from './auth.middleware';
-import { supabase } from '@/config/supabase';
+import { supabase } from '../config/supabase';
 
 const { mockGetUser, mockFrom } = vi.hoisted(() => ({
   mockGetUser: vi.fn(),
   mockFrom: vi.fn(),
 }));
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../config/supabase', () => ({
   supabase: {
     auth: {
       getUser: mockGetUser,

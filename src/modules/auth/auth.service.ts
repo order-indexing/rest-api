@@ -1,7 +1,7 @@
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
-import { logAudit } from '@/utils/audit-logger';
-import { sendNotificationToRole } from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
+import { logAudit } from '../../utils/audit-logger';
+import { sendNotificationToRole } from '../notifications/notifications.service';
 import { RegisterAuthDTO } from './auth.schema';
 import { LoginAuditResult, RegisteredUser } from './auth.interface';
 

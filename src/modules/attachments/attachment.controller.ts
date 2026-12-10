@@ -1,6 +1,6 @@
 import { NextFunction, Response } from 'express';
-import { AuthRequest, resolvePdcCounterScope } from '@/middlewares/auth.middleware';
-import { assertUuid, parseOrThrow } from '@/utils/validate';
+import { AuthRequest, resolvePdcCounterScope } from '../../middlewares/auth.middleware';
+import { assertUuid, parseOrThrow } from '../../utils/validate';
 import {
   attachmentFilterSchema,
   confirmAttachmentSchema,

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as deliveryController from './delivery.controller';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
@@ -20,14 +20,14 @@ const { mockFrom, mockRpc, mockSend, mockSendToRole } = vi.hoisted(() => ({
   mockSendToRole: vi.fn(),
 }));
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: mockFrom,
     rpc: mockRpc,
   },
 }));
 
-vi.mock('@/modules/notifications/notifications.service', () => ({
+vi.mock('../notifications/notifications.service', () => ({
   sendNotification: mockSend.mockResolvedValue(undefined),
   sendNotificationToUsers: vi.fn().mockResolvedValue(undefined),
   sendNotificationToRole: mockSendToRole.mockResolvedValue(undefined),

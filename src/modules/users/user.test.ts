@@ -1,17 +1,17 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import { getAllUsers, approveUser } from './user.controller';
-import { supabase } from '@/config/supabase';
-import { sendNotification } from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { sendNotification } from '../notifications/notifications.service';
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: vi.fn(),
   },
 }));
 
-vi.mock('@/modules/notifications/notifications.service', () => ({
+vi.mock('../notifications/notifications.service', () => ({
   sendNotification: vi.fn().mockResolvedValue({ successCount: 1, failureCount: 0 }),
 }));
 

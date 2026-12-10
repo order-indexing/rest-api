@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@/middlewares/auth.middleware';
-import * as receivingController from '@/modules/receivings/receiving.controller';
+import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
+import * as receivingController from '../receivings/receiving.controller';
 import * as orderController from './order.controller';
 
 const router = Router();

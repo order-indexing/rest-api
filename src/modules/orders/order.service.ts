@@ -1,11 +1,8 @@
-import { supabase } from '@/config/supabase';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { buildPagination, parsePagination } from '@/utils/pagination';
-import { sanitizePostgrestSearch } from '@/utils/validate';
-import {
-  sendNotification,
-  sendNotificationToRole,
-} from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { buildPagination, parsePagination } from '../../utils/pagination';
+import { sanitizePostgrestSearch } from '../../utils/validate';
+import { sendNotification, sendNotificationToRole } from '../notifications/notifications.service';
 import { Order, PackingSummaryItem, PackingSummaryResponse } from './order.interface';
 import {
   ApproveOrderDTO,

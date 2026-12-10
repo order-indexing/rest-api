@@ -47,7 +47,7 @@ Perhatikan bahwa proyek ini menggunakan **`zod@^4.4.3`** yang menyimpan array er
 
 ```typescript
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as exampleService from './example.service';
 import { createExampleSchema } from './example.schema';
 
@@ -74,8 +74,8 @@ export const createExample = async (req: AuthRequest, res: Response, next: NextF
 
 ### 2.3 Pola Service Standar (Exported Functions + RPC)
 ```typescript
-import { supabase } from '@/config/supabase';
-import { AppError } from '@/middlewares/error.middleware';
+import { supabase } from '../../config/supabase';
+import { AppError } from '../../middlewares/error.middleware';
 import { CreateExampleDTO } from './example.schema';
 
 export async function createExample(payload: CreateExampleDTO, userId: string) {
@@ -130,7 +130,7 @@ Setiap modul wajib memiliki `<feature>.test.ts` yang memverifikasi minimal:
 4. **Resource Scoping (403):** `PDC_STAFF` / `PDC CHECKER` mengakses counter lain, dan `DRIVER` mengakses trip driver lain ditolak `403`.
 5. **Aturan Bisnis (409 / 422):** State transition ilegal, double backorder, stok kurang, attachment wajib belum diunggah, armada terikat trip, dan `supabase.rpc(...)` dipanggil dengan `p_user_id` yang benar.
 
-**Aturan Mock:** Gunakan `vi.mock('@/config/supabase', ...)` dan mock Firebase Admin agar test deterministik, cepat, dan tidak bergantung jaringan eksternal.
+**Aturan Mock:** Gunakan relative module path (`vi.mock('../../config/supabase', ...)`) dan mock Firebase Admin agar test deterministik, cepat, dan tidak bergantung jaringan eksternal. Jangan gunakan `@/*` path alias.
 
 ---
 

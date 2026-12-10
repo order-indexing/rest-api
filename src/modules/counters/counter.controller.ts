@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
-import { AuthRequest, assertCheckerContext } from '@/middlewares/auth.middleware';
-import { assertUuid } from '@/utils/validate';
+import { AuthRequest, assertCheckerContext } from '../../middlewares/auth.middleware';
+import { assertUuid } from '../../utils/validate';
 import * as counterService from './counter.service';
 import { createCounterSchema, updateCounterSchema } from './counter.schema';
 

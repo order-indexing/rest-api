@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
+import { AuthRequest } from '../../middlewares/auth.middleware';
 import * as attachmentController from './attachment.controller';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
@@ -22,7 +22,7 @@ const {
   mockGetPublicUrl: vi.fn(),
 }));
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: mockFrom,
     storage: {

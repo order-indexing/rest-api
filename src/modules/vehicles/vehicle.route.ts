@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@/middlewares/auth.middleware';
-import { imageUploadRateLimiter } from '@/middlewares/rate-limit.middleware';
+import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
+import { imageUploadRateLimiter } from '../../middlewares/rate-limit.middleware';
 import {
   getVehicles,
   getVehicleById,

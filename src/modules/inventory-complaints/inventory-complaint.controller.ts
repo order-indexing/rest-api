@@ -1,6 +1,10 @@
 import { NextFunction, Response } from 'express';
-import { AuthRequest, assertCounterAccess, getUserCounterIds } from '@/middlewares/auth.middleware';
-import { assertUuid, parseOrThrow } from '@/utils/validate';
+import {
+  AuthRequest,
+  assertCounterAccess,
+  getUserCounterIds,
+} from '../../middlewares/auth.middleware';
+import { assertUuid, parseOrThrow } from '../../utils/validate';
 import {
   createInventoryComplaintSchema,
   inventoryComplaintFilterSchema,

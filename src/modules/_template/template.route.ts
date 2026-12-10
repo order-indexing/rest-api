@@ -2,7 +2,7 @@
 // Middleware (seperti requireAuth dan requireRole) juga dipasang di sini.
 
 import { Router } from 'express';
-import { requireAuth, requireRole } from '@/middlewares/auth.middleware';
+import { requireAuth, requireRole } from '../../middlewares/auth.middleware';
 import * as templateController from './template.controller';
 
 const router = Router();

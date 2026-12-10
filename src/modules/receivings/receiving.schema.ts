@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { attachmentInputItemSchema } from '@/modules/attachments/attachment.schema';
+import { attachmentInputItemSchema } from '../attachments/attachment.schema';
 
 export const createReceivingSchema = z.object({
   order_id: z.string().uuid('order_id wajib berupa UUID valid'),

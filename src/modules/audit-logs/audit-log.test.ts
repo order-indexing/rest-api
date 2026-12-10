@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
-import { AuthRequest, requireRole } from '@/middlewares/auth.middleware';
+import { AuthRequest, requireRole } from '../../middlewares/auth.middleware';
 import * as auditLogController from './audit-log.controller';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
@@ -9,7 +9,7 @@ const { mockFrom } = vi.hoisted(() => ({
   mockFrom: vi.fn(),
 }));
 
-vi.mock('@/config/supabase', () => ({
+vi.mock('../../config/supabase', () => ({
   supabase: {
     from: mockFrom,
   },

@@ -4,8 +4,8 @@ import {
   assertCheckerContext,
   assertCounterAccess,
   resolvePdcCounterScope,
-} from '@/middlewares/auth.middleware';
-import { assertUuid, parseOrThrow } from '@/utils/validate';
+} from '../../middlewares/auth.middleware';
+import { assertUuid, parseOrThrow } from '../../utils/validate';
 import {
   approveOrderSchema,
   assignBoxToOrderSchema,

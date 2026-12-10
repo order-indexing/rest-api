@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
-import { AuthRequest } from '@/middlewares/auth.middleware';
-import { assertUuid } from '@/utils/validate';
+import { AuthRequest } from '../../middlewares/auth.middleware';
+import { assertUuid } from '../../utils/validate';
 import * as userService from './user.service';
 import {
   approveUserSchema,

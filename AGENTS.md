@@ -5,7 +5,7 @@
 ## 1. Project Identity & Stack
 
 - **Product:** Ordinex Warehouse Distribution Management System (WMS) Backend API — distribution of window film packages (`packages`, `film_products`), non-film inventory items (`inventory_items`), reusable `container_boxes`, delivery trips, receiving, material returns, and inventory complaints between **1 central Warehouse** and **multiple PDCs (Point of Distribution Counters)**.
-- **Runtime & Framework:** Node.js + TypeScript (`5.3.x`, strict mode) + Express `5.x` (`CommonJS`, path alias `@/* -> src/*`).
+- **Runtime & Framework:** Node.js + TypeScript (`5.3.x`, strict mode) + Express `5.x` (`CommonJS`, standard relative imports).
 - **Database & Auth:** Supabase (PostgreSQL 16 + Supabase Auth + Supabase Storage). Backend connects via `@supabase/supabase-js` using `SUPABASE_SERVICE_ROLE_KEY`.
 - **Notifications:** Firebase Admin SDK (`firebase-admin`) for FCM push notifications.
 - **Validation & Testing:** Zod `4.x` (`zod@^4.4.3`), Vitest `4.x`, Supertest, ESLint + Prettier.
@@ -49,6 +49,7 @@
    Every module under `src/modules/<feature>/` must use `*.route.ts`, `*.controller.ts`, `*.service.ts`, `*.schema.ts`, `*.interface.ts`, and `*.test.ts`.
    - **NEVER** put Supabase queries or business logic directly inside `*.controller.ts`.
    - **ALWAYS** write service functions as **named exported functions** (matching `_template` and `notifications`), not `class XService { static ... }`.
+   - **ALWAYS** use relative imports inside `src/` (`../../config/supabase`, etc. — **NEVER** use `@/*` path aliases, so Vercel's native `framework: "express"` compilation runs cleanly without `MODULE_NOT_FOUND`).
 2. **Zod v4 Error Shape:**
    This project uses `zod@^4.4.3`. **ALWAYS** access `error.issues` (never `error.errors`, which is `undefined` in Zod v4).
 3. **Database Integrity, RPCs, & `app.current_user_id`:**
@@ -80,7 +81,7 @@ npm run lint       # ESLint check across src/
 npm run lint:fix   # Auto-fix ESLint issues
 npm run format     # Prettier format src/
 npm test           # Run Vitest unit tests (vitest run src)
-npm run build      # Compile TypeScript + resolve @/* path aliases (tsc && tsc-alias)
+npm run build      # Compile TypeScript (tsc)
 ```
 
 Before finishing any coding task, **ALL** of these must pass with zero errors:

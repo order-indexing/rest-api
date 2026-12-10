@@ -1,11 +1,8 @@
-import { supabase } from '@/config/supabase';
-import { AppError, mapRpcError } from '@/middlewares/error.middleware';
-import { buildPagination, parsePagination } from '@/utils/pagination';
-import { verifyAndResolveStorageAttachments } from '@/modules/attachments/attachment.service';
-import {
-  sendNotification,
-  sendNotificationToRole,
-} from '@/modules/notifications/notifications.service';
+import { supabase } from '../../config/supabase';
+import { AppError, mapRpcError } from '../../middlewares/error.middleware';
+import { buildPagination, parsePagination } from '../../utils/pagination';
+import { verifyAndResolveStorageAttachments } from '../attachments/attachment.service';
+import { sendNotification, sendNotificationToRole } from '../notifications/notifications.service';
 import { InventoryComplaint } from './inventory-complaint.interface';
 import {
   CreateInventoryComplaintDTO,

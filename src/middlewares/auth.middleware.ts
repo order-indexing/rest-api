@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { User } from '@supabase/supabase-js';
-import { supabase } from '@/config/supabase';
-import { UserCounter, UserProfile } from '@/modules/users/user.interface';
+import { supabase } from '../config/supabase';
+import { UserCounter, UserProfile } from '../modules/users/user.interface';
 import { AppError } from './error.middleware';
 
 export interface AuthRequest extends Request {

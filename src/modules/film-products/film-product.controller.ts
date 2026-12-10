@@ -1,6 +1,6 @@
 import { Response, NextFunction } from 'express';
-import { AuthRequest, assertCheckerContext } from '@/middlewares/auth.middleware';
-import { assertUuid } from '@/utils/validate';
+import { AuthRequest, assertCheckerContext } from '../../middlewares/auth.middleware';
+import { assertUuid } from '../../utils/validate';
 import * as filmProductService from './film-product.service';
 import {
   createFilmProductSchema,
