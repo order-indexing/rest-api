@@ -278,6 +278,29 @@ export async function getOrderById(id: string, scope?: OrderScope): Promise<Orde
   return data as Order;
 }
 
+async function assertOrderAccessLight(id: string, scope?: OrderScope): Promise<void> {
+  const { counterIds: scopedCounterIds, orderIds: scopedOrderIds } = normalizeOrderScope(scope);
+
+  const { data, error } = await supabase
+    .from('orders')
+    .select('id, counter_id')
+    .eq('id', id)
+    .is('deleted_at', null)
+    .single();
+
+  if (error || !data) {
+    throw new AppError(404, 'Order tidak ditemukan');
+  }
+
+  if (scopedCounterIds !== undefined && !scopedCounterIds.includes(data.counter_id)) {
+    throw new AppError(403, 'Akses ditolak: Anda tidak ditugaskan ke counter order ini');
+  }
+
+  if (scopedOrderIds !== undefined && !scopedOrderIds.includes(data.id)) {
+    throw new AppError(403, 'Akses ditolak: Order ini tidak termasuk dalam trip Anda');
+  }
+}
+
 export async function createOrder(payload: CreateOrderDTO, userId: string): Promise<Order> {
   const { data: counter, error: counterErr } = await supabase
     .from('counters')
@@ -736,12 +759,10 @@ export async function verifyOrderPacking(id: string, userId: string) {
 }
 
 export async function getOrderFulfillment(id: string, scopedCounterIds?: string[]) {
-  await getOrderById(id, scopedCounterIds);
-
-  const { data, error } = await supabase
-    .from('v_order_item_fulfillment')
-    .select('*')
-    .eq('order_id', id);
+  const [, { data, error }] = await Promise.all([
+    assertOrderAccessLight(id, scopedCounterIds),
+    supabase.from('v_order_item_fulfillment').select('*').eq('order_id', id),
+  ]);
 
   if (error) {
     throw new AppError(500, error.message);
@@ -751,13 +772,14 @@ export async function getOrderFulfillment(id: string, scopedCounterIds?: string[
 }
 
 export async function getOrderBoxContents(id: string, scope?: OrderScope) {
-  await getOrderById(id, scope);
-
-  const { data, error } = await supabase
-    .from('v_box_usage_history')
-    .select('*')
-    .eq('order_id', id)
-    .order('packed_at', { ascending: false });
+  const [, { data, error }] = await Promise.all([
+    assertOrderAccessLight(id, scope),
+    supabase
+      .from('v_box_usage_history')
+      .select('*')
+      .eq('order_id', id)
+      .order('packed_at', { ascending: false }),
+  ]);
 
   if (error) {
     throw new AppError(500, error.message);

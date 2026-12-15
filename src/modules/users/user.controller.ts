@@ -17,7 +17,12 @@ export const getMe = async (req: AuthRequest, res: Response, next: NextFunction)
       return res.status(404).json({ error: 'User profile not found' });
     }
 
-    const counters = await userService.getMyCounters(req.userProfile.id);
+    const counters = Array.isArray(req.userProfile.counters)
+      ? [...req.userProfile.counters].sort(
+          (a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)),
+        )
+      : await userService.getMyCounters(req.userProfile.id);
+
     return res.json({
       message: 'Berhasil mengambil profil!',
       data: { ...req.userProfile, counters },

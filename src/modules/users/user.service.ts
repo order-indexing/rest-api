@@ -1,4 +1,5 @@
 import { supabase } from '../../config/supabase';
+import { invalidateUserProfileCache } from '../../middlewares/auth.middleware';
 import { AppError } from '../../middlewares/error.middleware';
 import { buildPagination } from '../../utils/pagination';
 import { sanitizePostgrestSearch } from '../../utils/validate';
@@ -56,6 +57,7 @@ export async function updateMyProfile(userId: string, payload: UpdateMeDTO) {
   if (error || !data) {
     throw new AppError(400, error?.message || 'Gagal mengupdate profil');
   }
+  invalidateUserProfileCache(userId);
   return data;
 }
 
@@ -198,6 +200,7 @@ export async function approveUser(userId: string, payload: ApproveUserDTO, admin
     // Non-blocking
   }
 
+  invalidateUserProfileCache(userId);
   return await getUserById(userId);
 }
 
@@ -216,6 +219,7 @@ export async function assignRole(userId: string, roleId: string) {
   if (!data) {
     throw new AppError(404, 'User tidak ditemukan atau sudah dinonaktifkan');
   }
+  invalidateUserProfileCache(userId);
   return data as UserProfile;
 }
 
@@ -231,6 +235,7 @@ export async function updateUserStatus(userId: string, isActive: boolean) {
   if (error || !data) {
     throw new AppError(404, error?.message || 'User tidak ditemukan');
   }
+  invalidateUserProfileCache(userId);
   return data;
 }
 
@@ -249,6 +254,7 @@ export async function softDeleteUser(userId: string) {
   if (error || !data) {
     throw new AppError(404, error?.message || 'User tidak ditemukan atau sudah dihapus');
   }
+  invalidateUserProfileCache(userId);
   return data;
 }
 
@@ -304,6 +310,7 @@ export async function assignCounter(userId: string, counterId: string) {
   if (error) {
     throw new AppError(400, error.message);
   }
+  invalidateUserProfileCache(userId);
   return data;
 }
 
@@ -343,6 +350,7 @@ export async function unassignCounter(userId: string, counterId: string) {
         .eq('id', remainingCounters[0].id);
     }
   }
+  invalidateUserProfileCache(userId);
 }
 
 export async function setPrimaryCounter(userId: string, counterId: string) {
@@ -386,5 +394,6 @@ export async function setPrimaryCounter(userId: string, counterId: string) {
     throw new AppError(400, updateError.message);
   }
 
+  invalidateUserProfileCache(userId);
   return { alreadyPrimary: false, data: updated };
 }

@@ -52,15 +52,19 @@ export async function getInventoryItemById(
   id: string,
   scopedCounterIds?: string[],
 ): Promise<InventoryItem & { stocks?: CounterInventoryStock[] }> {
-  const { data, error } = await supabase
+  const itemPromise = supabase
     .from('inventory_items')
     .select('*')
     .eq('id', id)
     .is('deleted_at', null)
     .single();
 
-  if (error || !data) {
-    throw new AppError(404, 'Barang inventori tidak ditemukan');
+  if (scopedCounterIds && scopedCounterIds.length === 0) {
+    const { data, error } = await itemPromise;
+    if (error || !data) {
+      throw new AppError(404, 'Barang inventori tidak ditemukan');
+    }
+    return { ...(data as InventoryItem), stocks: [] };
   }
 
   let stockQuery = supabase
@@ -69,13 +73,14 @@ export async function getInventoryItemById(
     .eq('inventory_item_id', id);
 
   if (scopedCounterIds) {
-    if (scopedCounterIds.length === 0) {
-      return { ...(data as InventoryItem), stocks: [] };
-    }
     stockQuery = stockQuery.in('counter_id', scopedCounterIds);
   }
 
-  const { data: stocks } = await stockQuery;
+  const [{ data, error }, { data: stocks }] = await Promise.all([itemPromise, stockQuery]);
+
+  if (error || !data) {
+    throw new AppError(404, 'Barang inventori tidak ditemukan');
+  }
 
   return {
     ...(data as InventoryItem),

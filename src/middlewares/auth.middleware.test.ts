@@ -1,13 +1,17 @@
+import crypto from 'crypto';
 import { describe, it, expect, vi, beforeEach, Mock } from 'vitest';
 import { Response, NextFunction } from 'express';
 import {
   AuthRequest,
   assertCheckerContext,
   assertCounterAccess,
+  clearAuthCaches,
+  invalidateUserProfileCache,
   requireAuth,
   requireAuthAllowUnapproved,
   requireRole,
   resolvePdcCounterScope,
+  verifyJwtWithPublicKey,
 } from './auth.middleware';
 import { supabase } from '../config/supabase';
 
@@ -210,6 +214,88 @@ describe('auth.middleware', () => {
       await expect(assertCheckerContext(checkerPdcReq, 'PDC', 'c-other')).rejects.toMatchObject({
         statusCode: 403,
       });
+    });
+  });
+
+  describe('verifyJwtWithPublicKey & cache helpers', () => {
+    const ISSUER = 'https://example.supabase.co/auth/v1';
+
+    function signEs256(
+      payload: Record<string, unknown>,
+      privateKey: crypto.KeyObject,
+      headerOverride?: Record<string, unknown>,
+    ): string {
+      const header = { alg: 'ES256', kid: 'kid-1', typ: 'JWT', ...headerOverride };
+      const h = Buffer.from(JSON.stringify(header)).toString('base64url');
+      const p = Buffer.from(JSON.stringify(payload)).toString('base64url');
+      const sig = crypto.sign('sha256', Buffer.from(`${h}.${p}`), {
+        key: privateKey,
+        dsaEncoding: 'ieee-p1363',
+      });
+      return `${h}.${p}.${sig.toString('base64url')}`;
+    }
+
+    it('verifies valid ES256 token locally and rejects expired, tampered, wrong issuer, or alg=none', () => {
+      const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', {
+        namedCurve: 'prime256v1',
+      });
+      const now = Math.floor(Date.now() / 1000);
+
+      const validToken = signEs256(
+        {
+          sub: 'u-local-1',
+          email: 'u@test.com',
+          iss: ISSUER,
+          aud: 'authenticated',
+          exp: now + 300,
+        },
+        privateKey,
+      );
+      const user = verifyJwtWithPublicKey(validToken, publicKey, 'ES256', ISSUER);
+      expect(user.id).toBe('u-local-1');
+      expect(user.email).toBe('u@test.com');
+
+      const expiredToken = signEs256(
+        { sub: 'u-local-1', iss: ISSUER, aud: 'authenticated', exp: now - 10 },
+        privateKey,
+      );
+      expect(() => verifyJwtWithPublicKey(expiredToken, publicKey, 'ES256', ISSUER)).toThrow(
+        'Unauthorized: Invalid token',
+      );
+
+      const wrongIssuerToken = signEs256(
+        { sub: 'u-local-1', iss: 'https://evil.example', aud: 'authenticated', exp: now + 300 },
+        privateKey,
+      );
+      expect(() => verifyJwtWithPublicKey(wrongIssuerToken, publicKey, 'ES256', ISSUER)).toThrow(
+        'Unauthorized: Invalid token',
+      );
+
+      const { privateKey: otherKey } = crypto.generateKeyPairSync('ec', {
+        namedCurve: 'prime256v1',
+      });
+      const wrongSigToken = signEs256(
+        { sub: 'u-local-1', iss: ISSUER, aud: 'authenticated', exp: now + 300 },
+        otherKey,
+      );
+      expect(() => verifyJwtWithPublicKey(wrongSigToken, publicKey, 'ES256', ISSUER)).toThrow(
+        'Unauthorized: Invalid token',
+      );
+
+      const noneAlgToken = signEs256(
+        { sub: 'u-local-1', iss: ISSUER, aud: 'authenticated', exp: now + 300 },
+        privateKey,
+        { alg: 'none' },
+      );
+      expect(() => verifyJwtWithPublicKey(noneAlgToken, publicKey, 'ES256', ISSUER)).toThrow(
+        'Unauthorized: Invalid token',
+      );
+    });
+
+    it('supports invalidating cached user profiles and clearing auth caches', () => {
+      expect(() => invalidateUserProfileCache('u-1')).not.toThrow();
+      expect(() => invalidateUserProfileCache()).not.toThrow();
+      expect(() => clearAuthCaches()).not.toThrow();
     });
   });
 });

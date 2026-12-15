@@ -703,11 +703,6 @@ export async function getBoxTracking(
   boxId: string,
   scopedCounterIds?: string[],
 ): Promise<BoxTrackingResponse> {
-  const box =
-    scopedCounterIds !== undefined
-      ? await assertBoxAccessibleByCounters(boxId, scopedCounterIds)
-      : await getBoxById(boxId);
-
   let movementsQuery = supabase
     .from('v_box_history')
     .select('*')
@@ -735,7 +730,33 @@ export async function getBoxTracking(
     returnQuery = returnQuery.in('source_counter_id', scopedCounterIds);
   }
 
-  const [movementsRes, outboundRes, returnRes] = await Promise.all([
+  const boxPromise =
+    scopedCounterIds !== undefined
+      ? assertBoxAccessibleByCounters(boxId, scopedCounterIds)
+      : getBoxById(boxId);
+
+  if (scopedCounterIds !== undefined) {
+    const box = await boxPromise;
+    const [movementsRes, outboundRes, returnRes] = await Promise.all([
+      movementsQuery,
+      outboundQuery,
+      returnQuery,
+    ]);
+
+    if (movementsRes.error) throw new AppError(500, movementsRes.error.message);
+    if (outboundRes.error) throw new AppError(500, outboundRes.error.message);
+    if (returnRes.error) throw new AppError(500, returnRes.error.message);
+
+    return {
+      box,
+      movements: (movementsRes.data as BoxHistoryEntry[]) || [],
+      outbound_usages: (outboundRes.data as BoxUsageHistoryEntry[]) || [],
+      return_usages: (returnRes.data as BoxReturnUsageHistoryEntry[]) || [],
+    };
+  }
+
+  const [box, movementsRes, outboundRes, returnRes] = await Promise.all([
+    boxPromise,
     movementsQuery,
     outboundQuery,
     returnQuery,

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
@@ -9,6 +10,240 @@ export interface AuthRequest extends Request {
   userProfile?: UserProfile;
 }
 
+type SupportedAsymmetricAlg = 'ES256' | 'RS256';
+
+interface JwtParts {
+  header: { alg?: string; kid?: string };
+  payload: Record<string, unknown>;
+  signingInput: string;
+  signature: Buffer;
+}
+
+const JWKS_TTL_MS = 10 * 60 * 1000;
+const JWKS_MIN_REFRESH_GAP_MS = 30 * 1000;
+const PROFILE_CACHE_TTL_MS = 15 * 1000;
+const PROFILE_CACHE_MAX_ENTRIES = 500;
+
+let jwksKeys = new Map<string, crypto.KeyObject>();
+let jwksFetchedAt = 0;
+let jwksInFlight: Promise<Map<string, crypto.KeyObject>> | null = null;
+
+const userProfileCache = new Map<string, { profile: UserProfile; expiresAt: number }>();
+
+export function invalidateUserProfileCache(userId?: string): void {
+  if (userId) {
+    userProfileCache.delete(userId);
+    return;
+  }
+  userProfileCache.clear();
+}
+
+export function clearAuthCaches(): void {
+  jwksKeys = new Map();
+  jwksFetchedAt = 0;
+  jwksInFlight = null;
+  userProfileCache.clear();
+}
+
+function getCachedUserProfile(userId: string): UserProfile | null {
+  if (process.env.NODE_ENV === 'test') return null;
+  const entry = userProfileCache.get(userId);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    userProfileCache.delete(userId);
+    return null;
+  }
+  return entry.profile;
+}
+
+function setCachedUserProfile(userId: string, profile: UserProfile): void {
+  if (process.env.NODE_ENV === 'test') return;
+  if (userProfileCache.size >= PROFILE_CACHE_MAX_ENTRIES && !userProfileCache.has(userId)) {
+    const oldestKey = userProfileCache.keys().next().value;
+    if (oldestKey) userProfileCache.delete(oldestKey);
+  }
+  userProfileCache.set(userId, {
+    profile,
+    expiresAt: Date.now() + PROFILE_CACHE_TTL_MS,
+  });
+}
+
+function decodeJwtParts(token: string): JwtParts | null {
+  const segments = token.split('.');
+  if (segments.length !== 3) return null;
+  const [headerB64, payloadB64, signatureB64] = segments;
+  if (!headerB64 || !payloadB64 || !signatureB64) return null;
+
+  try {
+    const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8')) as {
+      alg?: string;
+      kid?: string;
+    };
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as Record<
+      string,
+      unknown
+    >;
+    const signature = Buffer.from(signatureB64, 'base64url');
+    return { header, payload, signingInput: `${headerB64}.${payloadB64}`, signature };
+  } catch {
+    return null;
+  }
+}
+
+function assertValidSupabaseClaims(payload: Record<string, unknown>, expectedIssuer: string): void {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const iss = payload.iss;
+  const sub = payload.sub;
+  const aud = payload.aud;
+  const exp = payload.exp;
+  const nbf = payload.nbf;
+
+  const audValid = aud === 'authenticated' || (Array.isArray(aud) && aud.includes('authenticated'));
+
+  if (
+    typeof sub !== 'string' ||
+    sub.length === 0 ||
+    iss !== expectedIssuer ||
+    !audValid ||
+    typeof exp !== 'number' ||
+    exp <= nowSec ||
+    (nbf !== undefined && (typeof nbf !== 'number' || nbf > nowSec + 5))
+  ) {
+    throw new AppError(401, 'Unauthorized: Invalid token');
+  }
+}
+
+function toSupabaseUser(payload: Record<string, unknown>): User {
+  return {
+    id: payload.sub as string,
+    email: typeof payload.email === 'string' ? payload.email : '',
+    app_metadata:
+      payload.app_metadata && typeof payload.app_metadata === 'object'
+        ? (payload.app_metadata as Record<string, unknown>)
+        : {},
+    user_metadata:
+      payload.user_metadata && typeof payload.user_metadata === 'object'
+        ? (payload.user_metadata as Record<string, unknown>)
+        : {},
+    aud: 'authenticated',
+    created_at: '',
+  } as User;
+}
+
+export function verifyJwtWithPublicKey(
+  token: string,
+  publicKey: crypto.KeyObject,
+  alg: SupportedAsymmetricAlg,
+  expectedIssuer: string,
+): User {
+  const parts = decodeJwtParts(token);
+  if (!parts || parts.header.alg !== alg) {
+    throw new AppError(401, 'Unauthorized: Invalid token');
+  }
+
+  assertValidSupabaseClaims(parts.payload, expectedIssuer);
+
+  const verified = crypto.verify(
+    'sha256',
+    Buffer.from(parts.signingInput, 'utf8'),
+    alg === 'ES256' ? { key: publicKey, dsaEncoding: 'ieee-p1363' } : publicKey,
+    parts.signature,
+  );
+
+  if (!verified) {
+    throw new AppError(401, 'Unauthorized: Invalid token');
+  }
+
+  return toSupabaseUser(parts.payload);
+}
+
+async function fetchSupabaseJwks(
+  supabaseUrl: string,
+  force = false,
+): Promise<Map<string, crypto.KeyObject>> {
+  const now = Date.now();
+  if (!force && jwksKeys.size > 0 && now - jwksFetchedAt < JWKS_TTL_MS) {
+    return jwksKeys;
+  }
+  if (jwksInFlight) {
+    return jwksInFlight;
+  }
+
+  const jwksUrl = `${supabaseUrl.replace(/\/$/, '')}/auth/v1/.well-known/jwks.json`;
+  jwksInFlight = (async () => {
+    const res = await fetch(jwksUrl, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) {
+      throw new Error(`JWKS fetch failed (${res.status})`);
+    }
+    const body = (await res.json()) as { keys?: Array<Record<string, unknown>> };
+    const nextMap = new Map<string, crypto.KeyObject>();
+    for (const jwk of body.keys || []) {
+      const kid = typeof jwk.kid === 'string' ? jwk.kid : null;
+      if (!kid) continue;
+      try {
+        nextMap.set(kid, crypto.createPublicKey({ key: jwk as crypto.JsonWebKey, format: 'jwk' }));
+      } catch {
+        // Ignore malformed or unsupported key entries
+      }
+    }
+    jwksKeys = nextMap;
+    jwksFetchedAt = Date.now();
+    return nextMap;
+  })();
+
+  try {
+    return await jwksInFlight;
+  } finally {
+    jwksInFlight = null;
+  }
+}
+
+async function tryVerifySupabaseJwtLocally(token: string): Promise<User | null> {
+  if (process.env.NODE_ENV === 'test') return null;
+
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  if (!supabaseUrl) return null;
+
+  const parts = decodeJwtParts(token);
+  if (!parts) {
+    throw new AppError(401, 'Unauthorized: Invalid token');
+  }
+
+  const { alg, kid } = parts.header;
+  if (alg === 'none') {
+    throw new AppError(401, 'Unauthorized: Invalid token');
+  }
+  if ((alg !== 'ES256' && alg !== 'RS256') || !kid) {
+    return null;
+  }
+
+  const expectedIssuer = `${supabaseUrl.replace(/\/$/, '')}/auth/v1`;
+  assertValidSupabaseClaims(parts.payload, expectedIssuer);
+
+  let keys: Map<string, crypto.KeyObject>;
+  try {
+    keys = await fetchSupabaseJwks(supabaseUrl);
+  } catch {
+    return null;
+  }
+
+  let publicKey = keys.get(kid);
+  if (!publicKey && Date.now() - jwksFetchedAt > JWKS_MIN_REFRESH_GAP_MS) {
+    try {
+      keys = await fetchSupabaseJwks(supabaseUrl, true);
+      publicKey = keys.get(kid);
+    } catch {
+      return null;
+    }
+  }
+
+  if (!publicKey) {
+    return null;
+  }
+
+  return verifyJwtWithPublicKey(token, publicKey, alg, expectedIssuer);
+}
+
 async function verifyBearerUser(req: AuthRequest): Promise<User> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -16,6 +251,11 @@ async function verifyBearerUser(req: AuthRequest): Promise<User> {
   }
 
   const token = authHeader.split(' ')[1];
+  const localUser = await tryVerifySupabaseJwtLocally(token);
+  if (localUser) {
+    return localUser;
+  }
+
   const {
     data: { user },
     error,
@@ -49,6 +289,12 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     const user = await verifyBearerUser(req);
     req.user = user;
 
+    const cachedProfile = getCachedUserProfile(user.id);
+    if (cachedProfile) {
+      req.userProfile = cachedProfile;
+      return next();
+    }
+
     const { data: userProfile, error: dbError } = await supabase
       .from('users')
       .select(
@@ -59,6 +305,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
           id,
           counter_id,
           is_primary,
+          created_at,
           counter:counters(id, type, code, name, location_id, is_active)
         )
       `,
@@ -77,7 +324,9 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         .json({ error: 'Forbidden: Akun belum aktif atau menunggu persetujuan Super Admin' });
     }
 
-    req.userProfile = userProfile as UserProfile;
+    const typedProfile = userProfile as UserProfile;
+    setCachedUserProfile(user.id, typedProfile);
+    req.userProfile = typedProfile;
     next();
   } catch (error) {
     if (error instanceof AppError) {

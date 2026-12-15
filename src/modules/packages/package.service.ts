@@ -179,6 +179,21 @@ export async function deletePackage(id: string): Promise<Package> {
   return data as Package;
 }
 
+export async function assertPackageAccess(id: string): Promise<{ id: string; counter_id: string }> {
+  const { data, error } = await supabase
+    .from('packages')
+    .select('id, counter_id')
+    .eq('id', id)
+    .is('deleted_at', null)
+    .single();
+
+  if (error || !data) {
+    throw new AppError(404, 'Paket tidak ditemukan');
+  }
+
+  return data as { id: string; counter_id: string };
+}
+
 export async function getPackagePositions(packageId: string): Promise<PackagePosition[]> {
   const { data, error } = await supabase
     .from('package_positions')

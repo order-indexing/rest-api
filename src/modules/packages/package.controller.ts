@@ -100,14 +100,16 @@ export const deletePackage = async (req: AuthRequest, res: Response, next: NextF
 export const getPackagePositions = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const packageId = assertUuid(req.params.packageId, 'packageId');
-    const pkg = await packageService.getPackageById(packageId);
+    const [scopedCounterIds, pkg, data] = await Promise.all([
+      resolvePackageScope(req),
+      packageService.assertPackageAccess(packageId),
+      packageService.getPackagePositions(packageId),
+    ]);
 
-    const scopedCounterIds = await resolvePackageScope(req);
     if (scopedCounterIds !== undefined) {
       await assertCounterAccess(req, pkg.counter_id);
     }
 
-    const data = await packageService.getPackagePositions(packageId);
     return res.json({ message: 'Berhasil mengambil daftar posisi paket', data });
   } catch (error) {
     return next(error);
