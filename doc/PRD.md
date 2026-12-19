@@ -192,9 +192,9 @@ flowchart TD
 2. **Aturan Trip & Stop:**
    - **Setiap stop wajib memiliki minimal 1 Order** yang ditugaskan sebelum Trip dimulai (penjemputan Box Return / Material Return menumpang pada stop pengiriman Order).
    - `WAREHOUSE_STAFF` dapat meng-assign Order `READY_TO_SHIP` ke stop (`SCHEDULED`) dan **melepas 1 Order tertentu** dari stop selama Trip masih `PLANNED` (`DELETE /api/v1/deliveries/stops/:stopId/orders/:orderId`, Order kembali ke `READY_TO_SHIP`).
-   - **Cancel Trip (`PLANNED → CANCELLED`):** Otomatis melepas seluruh Order (kembali `READY_TO_SHIP`), pickup box, & retur material tanpa menghapus `order_box_returns`/`material_returns`.
-   - **Mulai Trip (`DRIVER` tekan Start — tidak ada cron auto-start):** Trip berubah `PLANNED → ONGOING` dan seluruh Order menjadi `DELIVERY`. Ditolak (`409`) jika Driver atau Armada masih memiliki trip `ONGOING` lain.
-   - **Urutan Stop Ketat:** Driver wajib memanggil `arrive` (`PENDING → ARRIVED`) dan `complete` (`ARRIVED → COMPLETED`) secara berurutan sesuai `sequence_number`. Stop baru boleh `COMPLETED` setelah **seluruh Order pada stop tersebut berstatus `DELIVERED` atau `PARTIAL_DELIVERED`**.
+   - **Cancel Trip (`PLANNED → CANCELLED`):** Otomatis mengubah seluruh `trip_stops` menjadi **`CANCELLED`** (`cancelled_at`), serta melepas seluruh Order (kembali `READY_TO_SHIP`), pickup box, & retur material tanpa menghapus `order_box_returns`/`material_returns`.
+   - **Mulai Trip (`DRIVER` tekan Start — tidak ada cron auto-start):** Trip berubah `PLANNED → ONGOING`, **seluruh `trip_stops` pada trip serentak berubah `PENDING → ONGOING`** (`started_at`), dan seluruh Order menjadi `DELIVERY`. Ditolak (`409`) jika Driver atau Armada masih memiliki trip `ONGOING` lain.
+   - **Urutan Stop Ketat:** Driver wajib memanggil `arrive` (`ONGOING → ARRIVED`) dan `complete` (`ARRIVED → COMPLETED`) secara berurutan sesuai `sequence_number`. Stop baru boleh `COMPLETED` setelah **seluruh Order pada stop tersebut berstatus `DELIVERED` atau `PARTIAL_DELIVERED`**.
    - **Auto-Complete Trip:** Begitu stop terakhir pada trip menjadi `COMPLETED`, status `delivery_trips` otomatis berubah menjadi `COMPLETED`.
 
 ### FR-12: Retur Material Film (dengan Box Opsional & Auto-Replacement)

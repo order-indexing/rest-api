@@ -57,6 +57,13 @@ export interface OrderBoxUsage {
   }>;
 }
 
+export interface OrderActorUser {
+  id: string;
+  full_name: string;
+  email: string;
+  role?: { code: string } | null;
+}
+
 export interface Order {
   id: string;
   order_number: string;
@@ -79,7 +86,11 @@ export interface Order {
   updated_at: string;
   deleted_at: string | null;
   counter?: { id: string; code: string; name: string; type: string };
-  requester?: { id: string; full_name: string; email: string };
+  requester?: OrderActorUser | null;
+  approver?: OrderActorUser | null;
+  processor?: OrderActorUser | null;
+  verifier?: OrderActorUser | null;
+  rejecter?: OrderActorUser | null;
   order_film_requests?: OrderFilmRequest[];
   order_inventory_details?: OrderInventoryDetail[];
   order_box_usages?: OrderBoxUsage[];

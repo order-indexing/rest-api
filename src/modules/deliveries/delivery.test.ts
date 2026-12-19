@@ -221,8 +221,11 @@ describe('Deliveries & Trips Module', () => {
         return makeQuery({
           data: {
             id: STOP_ID,
+            started_at: '2026-04-20T07:00:00Z',
             arrived_at: null,
             completed_at: null,
+            cancelled_at: null,
+            status: 'ONGOING',
             trip: { id: TRIP_ID, driver_id: USER_ID, status: 'ONGOING', deleted_at: null },
           },
           error: null,
@@ -240,8 +243,11 @@ describe('Deliveries & Trips Module', () => {
         return makeQuery({
           data: {
             id: STOP_ID,
+            started_at: '2026-04-20T07:00:00Z',
             arrived_at: '2026-04-20T08:00:00Z',
             completed_at: null,
+            cancelled_at: null,
+            status: 'ARRIVED',
             trip: { id: TRIP_ID, driver_id: USER_ID, status: 'ONGOING', deleted_at: null },
           },
           error: null,
@@ -470,5 +476,227 @@ describe('Deliveries & Trips Module', () => {
     (nextMock as Mock).mockClear();
     await deliveryController.getPendingMaterialReturns(driverReq, mockRes as Response, nextMock);
     expect(nextMock).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
+  });
+
+  it('arriveStop rejects PENDING stop (started_at is null) with 400', async () => {
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'trip_stops') {
+        return makeQuery({
+          data: {
+            id: STOP_ID,
+            started_at: null,
+            arrived_at: null,
+            completed_at: null,
+            cancelled_at: null,
+            status: 'PENDING',
+            trip: { id: TRIP_ID, driver_id: USER_ID, status: 'ONGOING', deleted_at: null },
+          },
+          error: null,
+        });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq({ params: { stopId: STOP_ID } }, 'DRIVER');
+    await deliveryController.arriveStop(req, mockRes as Response, nextMock);
+    expect(nextMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: 400,
+        message: 'Stop harus berstatus ONGOING terlebih dahulu sebelum ARRIVED',
+      }),
+    );
+  });
+
+  it('arriveStop and completeStop reject CANCELLED stop with 400', async () => {
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'trip_stops') {
+        return makeQuery({
+          data: {
+            id: STOP_ID,
+            started_at: null,
+            arrived_at: null,
+            completed_at: null,
+            cancelled_at: '2026-04-20T07:30:00Z',
+            status: 'CANCELLED',
+            trip: { id: TRIP_ID, driver_id: USER_ID, status: 'CANCELLED', deleted_at: null },
+          },
+          error: null,
+        });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const arriveReq = makeReq({ params: { stopId: STOP_ID } }, 'DRIVER');
+    await deliveryController.arriveStop(arriveReq, mockRes as Response, nextMock);
+    expect(nextMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: 400,
+        message: 'Trip Stop ini sudah berstatus CANCELLED',
+      }),
+    );
+
+    (nextMock as Mock).mockClear();
+    const completeReq = makeReq({ params: { stopId: STOP_ID } }, 'DRIVER');
+    await deliveryController.completeStop(completeReq, mockRes as Response, nextMock);
+    expect(nextMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: 400,
+        message: 'Trip Stop ini sudah berstatus CANCELLED',
+      }),
+    );
+  });
+
+  it('startTrip returns trip_stops with status ONGOING and started_at', async () => {
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'delivery_trips') {
+        return makeQuery({
+          data: {
+            id: TRIP_ID,
+            driver_id: USER_ID,
+            status: 'ONGOING',
+            trip_stops: [
+              {
+                id: STOP_ID,
+                sequence_number: 1,
+                started_at: '2026-04-20T07:00:00Z',
+                arrived_at: null,
+                completed_at: null,
+                cancelled_at: null,
+                status: 'ONGOING',
+                trip_stop_orders: [],
+                trip_stop_box_pickups: [],
+                trip_stop_material_returns: [],
+              },
+              {
+                id: '55555555-5555-4555-8555-555555555556',
+                sequence_number: 2,
+                started_at: '2026-04-20T07:00:00Z',
+                arrived_at: null,
+                completed_at: null,
+                cancelled_at: null,
+                status: 'ONGOING',
+                trip_stop_orders: [],
+                trip_stop_box_pickups: [],
+                trip_stop_material_returns: [],
+              },
+            ],
+          },
+          error: null,
+        });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+    mockRpc.mockResolvedValue({ error: null });
+
+    const req = makeReq({ params: { id: TRIP_ID } }, 'DRIVER');
+    await deliveryController.startTrip(req, mockRes as Response, nextMock);
+
+    expect(nextMock).not.toHaveBeenCalled();
+    const tripData = jsonMock.mock.calls[0][0].data;
+    expect(tripData.trip_stops).toHaveLength(2);
+    expect(tripData.trip_stops[0]).toMatchObject({
+      status: 'ONGOING',
+      started_at: '2026-04-20T07:00:00Z',
+    });
+    expect(tripData.trip_stops[1]).toMatchObject({
+      status: 'ONGOING',
+      started_at: '2026-04-20T07:00:00Z',
+    });
+  });
+
+  it('cancelTrip returns trip_stops with status CANCELLED and cancelled_at', async () => {
+    mockRpc.mockResolvedValue({ error: null });
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'delivery_trips') {
+        return makeQuery({
+          data: {
+            id: TRIP_ID,
+            driver_id: OTHER_DRIVER_ID,
+            status: 'CANCELLED',
+            trip_stops: [
+              {
+                id: STOP_ID,
+                sequence_number: 1,
+                started_at: null,
+                arrived_at: null,
+                completed_at: null,
+                cancelled_at: '2026-04-20T07:30:00Z',
+                status: 'CANCELLED',
+                trip_stop_orders: [],
+                trip_stop_box_pickups: [],
+                trip_stop_material_returns: [],
+              },
+            ],
+          },
+          error: null,
+        });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq({ params: { id: TRIP_ID } }, 'WAREHOUSE_STAFF');
+    await deliveryController.cancelTrip(req, mockRes as Response, nextMock);
+
+    expect(nextMock).not.toHaveBeenCalled();
+    expect(mockRpc).toHaveBeenCalledWith('fn_cancel_delivery_trip', {
+      p_trip_id: TRIP_ID,
+      p_user_id: USER_ID,
+    });
+    const tripData = jsonMock.mock.calls[0][0].data;
+    expect(tripData.status).toBe('CANCELLED');
+    expect(tripData.trip_stops[0]).toMatchObject({
+      status: 'CANCELLED',
+      cancelled_at: '2026-04-20T07:30:00Z',
+    });
+  });
+
+  it('listTrips and getTripById select driver phone_number for WhatsApp contact CTA', async () => {
+    const selectMock = vi.fn().mockReturnThis();
+    const q: Record<string, unknown> = {
+      select: selectMock,
+      eq: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockReturnThis(),
+      single: vi.fn().mockResolvedValue({
+        data: {
+          id: TRIP_ID,
+          driver_id: OTHER_DRIVER_ID,
+          status: 'ONGOING',
+          driver: {
+            id: OTHER_DRIVER_ID,
+            full_name: 'Driver Test',
+            email: 'driver@test.com',
+            phone_number: '081540055068',
+          },
+          trip_stops: [],
+        },
+        error: null,
+      }),
+      then: (resolve: (v: unknown) => void, reject?: (e: unknown) => void) =>
+        Promise.resolve({ data: [], error: null, count: 0 }).then(resolve, reject),
+    };
+    mockFrom.mockImplementation(() => q);
+
+    await deliveryController.listTrips(
+      makeReq({}, 'WAREHOUSE_STAFF'),
+      mockRes as Response,
+      nextMock,
+    );
+    expect(nextMock).not.toHaveBeenCalled();
+    expect(selectMock.mock.calls[0][0]).toContain(
+      'driver:users!delivery_trips_driver_id_fkey(id, full_name, email, phone_number)',
+    );
+
+    selectMock.mockClear();
+    await deliveryController.getTripById(
+      makeReq({ params: { id: TRIP_ID } }, 'WAREHOUSE_STAFF'),
+      mockRes as Response,
+      nextMock,
+    );
+    expect(nextMock).not.toHaveBeenCalled();
+    expect(selectMock.mock.calls[0][0]).toContain(
+      'driver:users!delivery_trips_driver_id_fkey(id, full_name, email, phone_number)',
+    );
   });
 });

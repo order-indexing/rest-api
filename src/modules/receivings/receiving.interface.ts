@@ -33,6 +33,7 @@ export interface OrderReceiving {
     id: string;
     full_name: string;
     email: string;
+    role?: { code: string } | null;
   };
   order_receiving_film_details?: OrderReceivingFilmDetail[];
   order_receiving_inventory_details?: OrderReceivingInventoryDetail[];

@@ -59,6 +59,7 @@ DROP FUNCTION IF EXISTS
     trg_validate_stop_order_location_match,
     trg_validate_stop_sequential_execution,
     trg_auto_complete_delivery_trip,
+    trg_sync_trip_stops_on_trip_start,
     trg_validate_stop_box_pickup_location_match,
     trg_validate_box_pickup_not_returned,
     trg_transition_box_on_pickup,
@@ -149,7 +150,7 @@ CREATE TYPE box_return_status AS ENUM ('PENDING', 'RETURNED', 'CANCELLED');
 
 CREATE TYPE trip_status AS ENUM ('PLANNED', 'ONGOING', 'COMPLETED', 'CANCELLED');
 
-CREATE TYPE trip_stop_status AS ENUM ('PENDING', 'ARRIVED', 'COMPLETED');
+CREATE TYPE trip_stop_status AS ENUM ('PENDING', 'ONGOING', 'ARRIVED', 'COMPLETED', 'CANCELLED');
 
 CREATE TYPE receiving_status AS ENUM ('DELIVERED', 'PARTIAL_DELIVERED');
 
@@ -1355,12 +1356,16 @@ CREATE TABLE trip_stops (
     trip_id         UUID NOT NULL REFERENCES delivery_trips(id) ON DELETE CASCADE,
     location_id     UUID NOT NULL REFERENCES delivery_locations(id),
     sequence_number INTEGER NOT NULL CHECK (sequence_number > 0),
+    started_at      TIMESTAMPTZ,
     arrived_at      TIMESTAMPTZ,
     completed_at    TIMESTAMPTZ,
+    cancelled_at    TIMESTAMPTZ,
     status          trip_stop_status GENERATED ALWAYS AS (
                         CASE
+                            WHEN cancelled_at IS NOT NULL THEN 'CANCELLED'::trip_stop_status
                             WHEN completed_at IS NOT NULL THEN 'COMPLETED'::trip_stop_status
                             WHEN arrived_at IS NOT NULL THEN 'ARRIVED'::trip_stop_status
+                            WHEN started_at IS NOT NULL THEN 'ONGOING'::trip_stop_status
                             ELSE 'PENDING'::trip_stop_status
                         END
                     ) STORED,
@@ -1436,9 +1441,18 @@ DECLARE
 BEGIN
     SELECT status INTO v_trip_status FROM delivery_trips WHERE id = NEW.trip_id;
 
+    IF OLD.cancelled_at IS NOT NULL
+       AND (
+           NEW.started_at IS DISTINCT FROM OLD.started_at
+           OR NEW.arrived_at IS DISTINCT FROM OLD.arrived_at
+           OR NEW.completed_at IS DISTINCT FROM OLD.completed_at
+       ) THEN
+        RAISE EXCEPTION 'Trip Stop yang sudah CANCELLED tidak dapat diubah lagi';
+    END IF;
+
     IF NEW.arrived_at IS NOT NULL AND OLD.arrived_at IS NULL THEN
-        IF v_trip_status <> 'ONGOING' THEN
-            RAISE EXCEPTION 'Trip harus berstatus ONGOING sebelum Driver dapat menandai stop ARRIVED';
+        IF v_trip_status <> 'ONGOING' OR NEW.started_at IS NULL THEN
+            RAISE EXCEPTION 'Trip dan Stop harus berstatus ONGOING sebelum Driver dapat menandai stop ARRIVED';
         END IF;
 
         IF EXISTS (
@@ -1485,6 +1499,7 @@ BEGIN
             SELECT 1 FROM trip_stops
             WHERE trip_id = NEW.trip_id
               AND completed_at IS NULL
+              AND cancelled_at IS NULL
         ) THEN
             UPDATE delivery_trips
             SET status = 'COMPLETED'
@@ -2378,11 +2393,37 @@ CREATE TRIGGER sync_return_status_received
     BEFORE UPDATE ON material_returns
     FOR EACH ROW EXECUTE FUNCTION trg_sync_return_status_received();
 
--- Pembatalan Trip: lepas Order (SCHEDULED -> READY_TO_SHIP), Retur Material, & Box Pickup
+-- Sinkronisasi Trip Stop saat Trip dimulai: seluruh stop PENDING -> ONGOING secara serentak
+CREATE FUNCTION trg_sync_trip_stops_on_trip_start()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.status = 'ONGOING' AND OLD.status IS DISTINCT FROM 'ONGOING' THEN
+        UPDATE trip_stops
+        SET started_at = now()
+        WHERE trip_id = NEW.id
+          AND started_at IS NULL
+          AND cancelled_at IS NULL;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER sync_trip_stops_on_trip_start
+    AFTER UPDATE ON delivery_trips
+    FOR EACH ROW EXECUTE FUNCTION trg_sync_trip_stops_on_trip_start();
+
+-- Pembatalan Trip: ubah Trip Stop ke CANCELLED, lepas Order (SCHEDULED -> READY_TO_SHIP), Retur Material, & Box Pickup
 CREATE FUNCTION trg_release_trip_stops_on_cancel()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.status = 'CANCELLED' AND OLD.status IS DISTINCT FROM 'CANCELLED' THEN
+        UPDATE trip_stops
+        SET cancelled_at = now()
+        WHERE trip_id = NEW.id
+          AND cancelled_at IS NULL
+          AND completed_at IS NULL;
+
         UPDATE orders
         SET status = 'READY_TO_SHIP'
         WHERE status = 'SCHEDULED'

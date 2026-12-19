@@ -358,4 +358,41 @@ describe('Orders & Packing Module', () => {
     await orderController.getById(req, mockRes as Response, nextMock);
     expect(nextMock).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
   });
+
+  it('getById selects audit actor relations with role:roles(code)', async () => {
+    const selectMock = vi.fn().mockReturnThis();
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'orders') {
+        return {
+          ...makeQuery({
+            data: { id: ORDER_ID, counter_id: COUNTER_ID, status: 'APPROVED' },
+            error: null,
+          }),
+          select: selectMock,
+        };
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq({ params: { id: ORDER_ID } }, 'SUPERVISOR', 'WAREHOUSE');
+    await orderController.getById(req, mockRes as Response, nextMock);
+
+    expect(nextMock).not.toHaveBeenCalled();
+    const selectClause = selectMock.mock.calls[0][0] as string;
+    expect(selectClause).toContain(
+      'requester:users!orders_requester_id_fkey(id, full_name, email, role:roles(code))',
+    );
+    expect(selectClause).toContain(
+      'approver:users!orders_approved_by_fkey(id, full_name, email, role:roles(code))',
+    );
+    expect(selectClause).toContain(
+      'processor:users!orders_processed_by_fkey(id, full_name, email, role:roles(code))',
+    );
+    expect(selectClause).toContain(
+      'verifier:users!orders_verified_by_fkey(id, full_name, email, role:roles(code))',
+    );
+    expect(selectClause).toContain(
+      'rejecter:users!orders_rejected_by_fkey(id, full_name, email, role:roles(code))',
+    );
+  });
 });

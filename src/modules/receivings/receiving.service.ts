@@ -101,7 +101,7 @@ export async function getReceivingByOrderId(
     .select(
       `*,
       order:orders(id, order_number, counter_id, status),
-      receiver:users!order_receivings_receiver_id_fkey(id, full_name, email),
+      receiver:users!order_receivings_receiver_id_fkey(id, full_name, email, role:roles(code)),
       order_receiving_film_details(*),
       order_receiving_inventory_details(*)`,
     )

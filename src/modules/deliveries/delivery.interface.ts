@@ -1,5 +1,5 @@
 export type TripStatus = 'PLANNED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
-export type TripStopStatus = 'PENDING' | 'ARRIVED' | 'COMPLETED';
+export type TripStopStatus = 'PENDING' | 'ONGOING' | 'ARRIVED' | 'COMPLETED' | 'CANCELLED';
 
 export interface DeliveryTrip {
   id: string;
@@ -12,7 +12,7 @@ export interface DeliveryTrip {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  driver?: { id: string; full_name: string; email: string } | null;
+  driver?: { id: string; full_name: string; email: string; phone_number?: string | null } | null;
   dispatcher?: { id: string; full_name: string; email: string } | null;
   fleet_vehicle?: {
     id: string;
@@ -73,8 +73,10 @@ export interface TripStop {
   trip_id: string;
   location_id: string;
   sequence_number: number;
+  started_at: string | null;
   arrived_at: string | null;
   completed_at: string | null;
+  cancelled_at: string | null;
   status: TripStopStatus;
   created_at: string;
   updated_at: string;

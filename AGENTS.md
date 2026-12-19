@@ -75,7 +75,7 @@
 ## 5. Standard Commands & Verification Checklist
 
 ```bash
-npm run dev        # Start local dev server (ts-node-dev)
+npm run dev        # Start local dev server (tsx watch)
 npm run typecheck  # TypeScript strict check (tsc --noEmit)
 npm run lint       # ESLint check across src/
 npm run lint:fix   # Auto-fix ESLint issues

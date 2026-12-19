@@ -126,11 +126,12 @@ src/
 - **Cascade soft-delete `packages`:** `trg_validate_package_position_parents_active` membolehkan soft-delete `package_positions` saat parent `packages` di-soft-delete.
 - **Proteksi soft-delete Counter & Location:** Trigger `BEFORE UPDATE` pada `counters` & `delivery_locations` menolak pengisian `deleted_at` jika masih ada Order aktif (`NOT IN ('DELIVERED', 'PARTIAL_DELIVERED', 'REJECTED')`), Container Box aktif (`deleted_at IS NULL`), Material Return aktif (`PENDING`, `IN_TRANSIT`), atau Inventory Complaint `PENDING`.
 - **Proteksi Armada:** Trigger pada `fleet_vehicles` menolak `is_active = false` atau `deleted_at IS NOT NULL` jika terikat trip `PLANNED` atau `ONGOING`.
-- **Trip & Stop Sequencing:**
-  - Trigger pada `trip_stops`: mencegah `arrived_at` diisi jika stop dengan `sequence_number` lebih kecil pada trip yang sama belum `COMPLETED`.
+- **Trip & Stop Sequencing (`PENDING → ONGOING → ARRIVED → COMPLETED | CANCELLED`):**
+  - Trigger `sync_trip_stops_on_trip_start` (`AFTER UPDATE` pada `delivery_trips`): saat trip berubah ke `ONGOING`, seluruh `trip_stops` serentak mengisi `started_at` sehingga status generated berubah `PENDING → ONGOING`.
+  - Trigger pada `trip_stops`: menolak perubahan pada stop `CANCELLED`, mewajibkan trip & stop `ONGOING` (`started_at IS NOT NULL`) saat `arrived_at` diisi, serta mencegah `arrived_at` diisi jika stop dengan `sequence_number` lebih kecil pada trip yang sama belum `COMPLETED`.
   - Trigger pada `trip_stops`: mencegah `completed_at` diisi jika masih ada `trip_stop_orders` aktif di stop tersebut yang status order-nya belum `DELIVERED`/`PARTIAL_DELIVERED`.
-  - Trigger `AFTER UPDATE` pada `trip_stops`: jika seluruh stop pada `trip_id` sudah `COMPLETED`, otomatis update `delivery_trips.status = 'COMPLETED'`.
-- **Release Trip on Cancel:** Saat `delivery_trips.status` → `CANCELLED`, kembalikan seluruh Order di trip itu dari `SCHEDULED → READY_TO_SHIP`, soft-delete `trip_stop_orders`, `trip_stop_box_pickups`, `trip_stop_material_returns`, dan kembalikan `material_returns` ke `PENDING`.
+  - Trigger `AFTER UPDATE` pada `trip_stops`: jika seluruh stop aktif (`cancelled_at IS NULL`) pada `trip_id` sudah `COMPLETED`, otomatis update `delivery_trips.status = 'COMPLETED'`.
+- **Release Trip on Cancel:** Saat `delivery_trips.status` → `CANCELLED`, ubah seluruh `trip_stops` belum selesai menjadi `CANCELLED` (`cancelled_at`), kembalikan seluruh Order di trip itu dari `SCHEDULED → READY_TO_SHIP`, soft-delete `trip_stop_orders`, `trip_stop_box_pickups`, `trip_stop_material_returns`, dan kembalikan `material_returns` ke `PENDING`.
 - **Views (`security_invoker = on`):** `v_order_item_fulfillment`, `v_box_history`, `v_box_usage_history`, `v_box_return_usage_history`.
 
 ### 4.5 Kebijakan RLS (Row Level Security)

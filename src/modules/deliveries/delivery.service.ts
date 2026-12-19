@@ -20,11 +20,11 @@ export interface DeliveryActor {
 
 const TRIP_DETAIL_SELECT = `
   *,
-  driver:users!delivery_trips_driver_id_fkey(id, full_name, email),
+  driver:users!delivery_trips_driver_id_fkey(id, full_name, email, phone_number),
   dispatcher:users!delivery_trips_dispatcher_id_fkey(id, full_name, email),
   fleet_vehicle:fleet_vehicles(id, plate_number, vehicle_type, capacity_description, is_active),
   trip_stops(
-    id, trip_id, location_id, sequence_number, arrived_at, completed_at, status, created_at, updated_at,
+    id, trip_id, location_id, sequence_number, started_at, arrived_at, completed_at, cancelled_at, status, created_at, updated_at,
     location:delivery_locations(id, name, address),
     trip_stop_orders(
       id, trip_stop_id, order_id, deleted_at, created_at,
@@ -84,7 +84,7 @@ async function assertStopContext(stopId: string, actor?: DeliveryActor, requireO
   const { data: stop, error } = await supabase
     .from('trip_stops')
     .select(
-      'id, trip_id, location_id, sequence_number, arrived_at, completed_at, status, trip:delivery_trips(id, driver_id, status, deleted_at)',
+      'id, trip_id, location_id, sequence_number, started_at, arrived_at, completed_at, cancelled_at, status, trip:delivery_trips(id, driver_id, status, deleted_at)',
     )
     .eq('id', stopId)
     .single();
@@ -114,6 +114,10 @@ async function assertStopContext(stopId: string, actor?: DeliveryActor, requireO
     !actor.scopedLocationIds.includes(stop.location_id)
   ) {
     throw new AppError(403, 'Akses ditolak: Stop ini tidak berada di lokasi PDC Anda');
+  }
+
+  if (requireOngoing && stop.cancelled_at) {
+    throw new AppError(400, 'Trip Stop ini sudah berstatus CANCELLED');
   }
 
   if (requireOngoing && trip.status !== 'ONGOING') {
@@ -248,7 +252,7 @@ export async function listTrips(filters: TripFilterDTO, actor?: DeliveryActor) {
     .from('delivery_trips')
     .select(
       `*,
-      driver:users!delivery_trips_driver_id_fkey(id, full_name, email),
+      driver:users!delivery_trips_driver_id_fkey(id, full_name, email, phone_number),
       dispatcher:users!delivery_trips_dispatcher_id_fkey(id, full_name, email),
       fleet_vehicle:fleet_vehicles(id, plate_number, vehicle_type, capacity_description, is_active)`,
       { count: 'exact' },
@@ -444,6 +448,9 @@ export async function unassignOrderFromStop(stopId: string, orderId: string, use
 
 export async function arriveStop(stopId: string, actor: DeliveryActor) {
   const { stop } = await assertStopContext(stopId, actor, true);
+  if (!stop.started_at) {
+    throw new AppError(400, 'Stop harus berstatus ONGOING terlebih dahulu sebelum ARRIVED');
+  }
   if (stop.arrived_at) {
     throw new AppError(400, 'Stop ini sudah ditandai ARRIVED sebelumnya');
   }

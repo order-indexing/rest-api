@@ -17,7 +17,11 @@ import {
 const ORDER_DETAIL_SELECT = `
   *,
   counter:counters(id, code, name, type),
-  requester:users!orders_requester_id_fkey(id, full_name, email),
+  requester:users!orders_requester_id_fkey(id, full_name, email, role:roles(code)),
+  approver:users!orders_approved_by_fkey(id, full_name, email, role:roles(code)),
+  processor:users!orders_processed_by_fkey(id, full_name, email, role:roles(code)),
+  verifier:users!orders_verified_by_fkey(id, full_name, email, role:roles(code)),
+  rejecter:users!orders_rejected_by_fkey(id, full_name, email, role:roles(code)),
   order_film_requests(
     id, order_id, package_id, unit_quantity,
     package:packages(id, name, vehicle:vehicles(id, code, name, img_url)),

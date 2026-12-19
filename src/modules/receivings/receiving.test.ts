@@ -245,4 +245,33 @@ describe('Receivings Module', () => {
       }),
     );
   });
+
+  it('getByOrderId selects receiver relation with role:roles(code)', async () => {
+    const selectMock = vi.fn().mockReturnThis();
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'order_receivings') {
+        return {
+          ...makeQuery({
+            data: {
+              id: RECEIVING_ID,
+              order_id: ORDER_ID,
+              status: 'DELIVERED',
+              order: { id: ORDER_ID, order_number: 'ORD/1', counter_id: COUNTER_ID },
+            },
+            error: null,
+          }),
+          select: selectMock,
+        };
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq({ params: { id: ORDER_ID } }, 'SUPERVISOR', 'WAREHOUSE');
+    await receivingController.getByOrderId(req, mockRes as Response, nextMock);
+
+    expect(nextMock).not.toHaveBeenCalled();
+    expect(selectMock.mock.calls[0][0]).toContain(
+      'receiver:users!order_receivings_receiver_id_fkey(id, full_name, email, role:roles(code))',
+    );
+  });
 });
