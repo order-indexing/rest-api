@@ -24,13 +24,24 @@ export const inventoryOrderItemSchema = z.object({
   quantity: z.number().positive('quantity harus > 0'),
 });
 
+const hasNoDuplicateInventoryItems = (items?: Array<{ inventory_item_id: string }>) => {
+  if (!items) return true;
+  const ids = items.map((item) => item.inventory_item_id);
+  return new Set(ids).size === ids.length;
+};
+
 export const createOrderSchema = z.object({
   counter_id: z.string().uuid('counter_id wajib berupa UUID valid'),
   notes: z.string().trim().max(1000).nullable().optional(),
   film_requests: z
     .array(filmRequestItemSchema)
     .min(1, 'Order wajib menyertakan minimal 1 item paket kaca film'),
-  inventory_items: z.array(inventoryOrderItemSchema).optional(),
+  inventory_items: z
+    .array(inventoryOrderItemSchema)
+    .refine(hasNoDuplicateInventoryItems, {
+      message: 'Duplikat inventory_item_id tidak diperbolehkan',
+    })
+    .optional(),
 });
 
 export const updateOrderSchema = z
@@ -40,7 +51,12 @@ export const updateOrderSchema = z
       .array(filmRequestItemSchema)
       .min(1, 'Minimal 1 item paket kaca film wajib diisi')
       .optional(),
-    inventory_items: z.array(inventoryOrderItemSchema).optional(),
+    inventory_items: z
+      .array(inventoryOrderItemSchema)
+      .refine(hasNoDuplicateInventoryItems, {
+        message: 'Duplikat inventory_item_id tidak diperbolehkan',
+      })
+      .optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Minimal satu field harus diisi untuk update order',

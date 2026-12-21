@@ -369,48 +369,110 @@ export async function createOrder(payload: CreateOrderDTO, userId: string): Prom
   return getOrderById(created.id);
 }
 
+export interface UpdateOrderActor {
+  userId: string;
+  roleCode: string;
+  scopedCounterIds?: string[];
+}
+
 export async function updateOrder(
   id: string,
   payload: UpdateOrderDTO,
-  scopedCounterIds?: string[],
+  actor: UpdateOrderActor,
 ): Promise<Order> {
-  const existing = await getOrderById(id, scopedCounterIds);
+  const existing = await getOrderById(id, actor.scopedCounterIds);
 
-  if (existing.status !== 'PENDING') {
-    throw new AppError(400, 'Hanya order berstatus PENDING yang dapat diubah');
-  }
-
-  if (payload.notes !== undefined) {
-    const { error: updErr } = await supabase
-      .from('orders')
-      .update({ notes: payload.notes })
-      .eq('id', id);
-
-    if (updErr) {
-      throw new AppError(500, updErr.message);
+  if (existing.status === 'PENDING') {
+    if (actor.roleCode !== 'PDC_STAFF' && actor.roleCode !== 'SUPER_ADMIN') {
+      throw new AppError(
+        403,
+        'Hanya PDC_STAFF atau SUPER_ADMIN yang dapat mengubah order berstatus PENDING',
+      );
     }
-  }
 
-  if (payload.film_requests) {
-    await supabase.from('order_film_requests').delete().eq('order_id', id);
-    await insertOrderLineItems(id, existing.counter_id, payload.film_requests, undefined);
-  }
+    if (payload.notes !== undefined) {
+      const { error: updErr } = await supabase
+        .from('orders')
+        .update({ notes: payload.notes })
+        .eq('id', id);
 
-  if (payload.inventory_items !== undefined) {
-    await supabase.from('order_inventory_details').delete().eq('order_id', id);
-    if (payload.inventory_items.length > 0) {
-      const invRows = payload.inventory_items.map((inv) => ({
-        order_id: id,
-        inventory_item_id: inv.inventory_item_id,
-        requested_quantity: inv.quantity,
-        quantity: inv.quantity,
-      }));
-      const { error: invErr } = await supabase.from('order_inventory_details').insert(invRows);
-      if (invErr) throw new AppError(400, invErr.message);
+      if (updErr) {
+        throw new AppError(500, updErr.message);
+      }
     }
+
+    if (payload.film_requests) {
+      await supabase.from('order_film_requests').delete().eq('order_id', id);
+      await insertOrderLineItems(id, existing.counter_id, payload.film_requests, undefined);
+    }
+
+    if (payload.inventory_items !== undefined) {
+      const { error: invErr } = await supabase.rpc('fn_update_order_inventory_items', {
+        p_order_id: id,
+        p_user_id: actor.userId,
+        p_inventory_items: payload.inventory_items,
+      });
+      if (invErr) {
+        throw mapRpcError(invErr, 'Gagal memperbarui item inventory order');
+      }
+    }
+
+    return getOrderById(id);
   }
 
-  return getOrderById(id);
+  if (existing.status === 'APPROVED' || existing.status === 'PROCESSING') {
+    if (payload.film_requests !== undefined || payload.notes !== undefined) {
+      throw new AppError(
+        400,
+        'Setelah order disetujui (APPROVED/PROCESSING), hanya inventory_items yang dapat diubah',
+      );
+    }
+    if (payload.inventory_items === undefined) {
+      throw new AppError(
+        400,
+        'Field inventory_items wajib diisi untuk memperbarui item inventory order',
+      );
+    }
+
+    const { error: invErr } = await supabase.rpc('fn_update_order_inventory_items', {
+      p_order_id: id,
+      p_user_id: actor.userId,
+      p_inventory_items: payload.inventory_items,
+    });
+    if (invErr) {
+      throw mapRpcError(invErr, 'Gagal memperbarui item inventory order');
+    }
+
+    const notifData = {
+      type: 'ORDER_INVENTORY_UPDATED',
+      order_id: existing.id,
+      order_number: existing.order_number,
+      counter_id: existing.counter_id,
+      status: existing.status,
+    };
+
+    await Promise.allSettled([
+      sendNotificationToRole(
+        'WAREHOUSE_STAFF',
+        'Item Inventory Order Diperbarui',
+        `Daftar item inventory pada order ${existing.order_number} (${existing.status}) telah diperbarui`,
+        notifData,
+      ),
+      sendNotificationToRole(
+        'SUPERVISOR',
+        'Item Inventory Order Diperbarui',
+        `Daftar item inventory pada order ${existing.order_number} (${existing.status}) telah diperbarui`,
+        notifData,
+      ),
+    ]);
+
+    return getOrderById(id);
+  }
+
+  throw new AppError(
+    400,
+    'Order hanya dapat diubah saat PENDING, atau khusus inventory_items saat APPROVED/PROCESSING',
+  );
 }
 
 export async function deleteOrder(id: string, scopedCounterIds?: string[]): Promise<void> {

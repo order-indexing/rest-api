@@ -130,7 +130,7 @@ describe('Orders & Packing Module', () => {
         return makeQuery({
           data: {
             id: ORDER_ID,
-            order_number: 'ORD/PDC1/20260101/0001',
+            order_number: 'ORD/PDC1/202612/0001',
             counter_id: COUNTER_ID,
             status: 'PENDING',
           },
@@ -145,7 +145,7 @@ describe('Orders & Packing Module', () => {
       }
       return makeQuery({ data: [], error: null });
     });
-    mockRpc.mockResolvedValue({ data: 'ORD/PDC1/20260101/0001', error: null });
+    mockRpc.mockResolvedValue({ data: 'ORD/PDC1/202612/0001', error: null });
 
     const req = makeReq({
       body: {
@@ -174,7 +174,7 @@ describe('Orders & Packing Module', () => {
     mockRpc.mockResolvedValue({
       data: {
         id: ORDER_ID,
-        order_number: 'ORD/PDC1/20260101/0001',
+        order_number: 'ORD/PDC1/202612/0001',
         requester_id: 'req-user-1',
         status: 'APPROVED',
         qty_adjusted: true,
@@ -235,7 +235,7 @@ describe('Orders & Packing Module', () => {
 
     (nextMock as Mock).mockClear();
     mockRpc.mockResolvedValue({
-      data: { id: ORDER_ID, order_number: 'ORD/PDC1/20260101/0001', status: 'READY_TO_SHIP' },
+      data: { id: ORDER_ID, order_number: 'ORD/PDC1/202612/0001', status: 'READY_TO_SHIP' },
       error: null,
     });
 
@@ -394,5 +394,162 @@ describe('Orders & Packing Module', () => {
     expect(selectClause).toContain(
       'rejecter:users!orders_rejected_by_fkey(id, full_name, email, role:roles(code))',
     );
+  });
+
+  it('update allows PDC_STAFF, WAREHOUSE_STAFF, and SUPERVISOR to edit inventory_items on APPROVED/PROCESSING orders and notifies WAREHOUSE_STAFF & SUPERVISOR', async () => {
+    const INV_ITEM_ID = '88888888-8888-4888-8888-888888888888';
+    const roles: Array<{ role: string; status: string; counterType: 'PDC' | 'WAREHOUSE' }> = [
+      { role: 'PDC_STAFF', status: 'APPROVED', counterType: 'PDC' },
+      { role: 'WAREHOUSE_STAFF', status: 'PROCESSING', counterType: 'WAREHOUSE' },
+      { role: 'SUPERVISOR', status: 'APPROVED', counterType: 'WAREHOUSE' },
+    ];
+
+    for (const tc of roles) {
+      vi.clearAllMocks();
+      mockFrom.mockImplementation((table: string) => {
+        if (table === 'orders') {
+          return makeQuery({
+            data: {
+              id: ORDER_ID,
+              order_number: 'ORD/PDC1/202612/0001',
+              counter_id: COUNTER_ID,
+              status: tc.status,
+            },
+            error: null,
+          });
+        }
+        return makeQuery({ data: [], error: null });
+      });
+      mockRpc.mockResolvedValue({ data: { id: ORDER_ID, status: tc.status }, error: null });
+
+      const req = makeReq(
+        {
+          params: { id: ORDER_ID },
+          body: { inventory_items: [{ inventory_item_id: INV_ITEM_ID, quantity: 3 }] },
+        },
+        tc.role,
+        tc.counterType,
+      );
+      await orderController.update(req, mockRes as Response, nextMock);
+
+      expect(nextMock).not.toHaveBeenCalled();
+      expect(mockRpc).toHaveBeenCalledWith('fn_update_order_inventory_items', {
+        p_order_id: ORDER_ID,
+        p_user_id: USER_ID,
+        p_inventory_items: [{ inventory_item_id: INV_ITEM_ID, quantity: 3 }],
+      });
+      expect(mockSendToRole).toHaveBeenCalledWith(
+        'WAREHOUSE_STAFF',
+        expect.any(String),
+        expect.any(String),
+        expect.objectContaining({
+          type: 'ORDER_INVENTORY_UPDATED',
+          order_id: ORDER_ID,
+          order_number: 'ORD/PDC1/202612/0001',
+          counter_id: COUNTER_ID,
+          status: tc.status,
+        }),
+      );
+      expect(mockSendToRole).toHaveBeenCalledWith(
+        'SUPERVISOR',
+        expect.any(String),
+        expect.any(String),
+        expect.objectContaining({
+          type: 'ORDER_INVENTORY_UPDATED',
+          order_id: ORDER_ID,
+          status: tc.status,
+        }),
+      );
+    }
+  });
+
+  it('update rejects film_requests or notes when order is APPROVED or PROCESSING (400)', async () => {
+    for (const status of ['APPROVED', 'PROCESSING']) {
+      for (const body of [
+        { film_requests: [{ package_id: PKG_ID, unit_quantity: 1 }] },
+        { notes: 'ubah catatan' },
+      ]) {
+        vi.clearAllMocks();
+        mockFrom.mockImplementation((table: string) => {
+          if (table === 'orders') {
+            return makeQuery({
+              data: { id: ORDER_ID, counter_id: COUNTER_ID, status },
+              error: null,
+            });
+          }
+          return makeQuery({ data: [], error: null });
+        });
+
+        const req = makeReq({ params: { id: ORDER_ID }, body }, 'PDC_STAFF', 'PDC');
+        await orderController.update(req, mockRes as Response, nextMock);
+        expect(nextMock).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 400 }));
+      }
+    }
+  });
+
+  it('update rejects WAREHOUSE_STAFF and SUPERVISOR editing PENDING order (403)', async () => {
+    for (const role of ['WAREHOUSE_STAFF', 'SUPERVISOR']) {
+      vi.clearAllMocks();
+      mockFrom.mockImplementation((table: string) => {
+        if (table === 'orders') {
+          return makeQuery({
+            data: { id: ORDER_ID, counter_id: COUNTER_ID, status: 'PENDING' },
+            error: null,
+          });
+        }
+        return makeQuery({ data: [], error: null });
+      });
+
+      const req = makeReq(
+        { params: { id: ORDER_ID }, body: { notes: 'edit pending' } },
+        role,
+        'WAREHOUSE',
+      );
+      await orderController.update(req, mockRes as Response, nextMock);
+      expect(nextMock).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
+    }
+  });
+
+  it('update rejects editing order in READY_TO_SHIP (400)', async () => {
+    const INV_ITEM_ID = '88888888-8888-4888-8888-888888888888';
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'orders') {
+        return makeQuery({
+          data: { id: ORDER_ID, counter_id: COUNTER_ID, status: 'READY_TO_SHIP' },
+          error: null,
+        });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq(
+      {
+        params: { id: ORDER_ID },
+        body: { inventory_items: [{ inventory_item_id: INV_ITEM_ID, quantity: 2 }] },
+      },
+      'WAREHOUSE_STAFF',
+      'WAREHOUSE',
+    );
+    await orderController.update(req, mockRes as Response, nextMock);
+    expect(nextMock).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 400 }));
+  });
+
+  it('update rejects duplicate inventory_item_id (400)', async () => {
+    const INV_ITEM_ID = '88888888-8888-4888-8888-888888888888';
+    const req = makeReq(
+      {
+        params: { id: ORDER_ID },
+        body: {
+          inventory_items: [
+            { inventory_item_id: INV_ITEM_ID, quantity: 1 },
+            { inventory_item_id: INV_ITEM_ID, quantity: 2 },
+          ],
+        },
+      },
+      'PDC_STAFF',
+      'PDC',
+    );
+    await orderController.update(req, mockRes as Response, nextMock);
+    expect(nextMock).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 400 }));
   });
 });

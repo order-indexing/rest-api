@@ -13,10 +13,11 @@ const ORDER_ID = '66666666-6666-4666-8666-666666666666';
 const COUNTER_ID = '77777777-7777-4777-8777-777777777777';
 const RETURN_ID = '88888888-8888-4888-8888-888888888888';
 
-const { mockFrom, mockRpc, mockSend, mockSendToRole } = vi.hoisted(() => ({
+const { mockFrom, mockRpc, mockSend, mockSendToUsers, mockSendToRole } = vi.hoisted(() => ({
   mockFrom: vi.fn(),
   mockRpc: vi.fn(),
   mockSend: vi.fn(),
+  mockSendToUsers: vi.fn(),
   mockSendToRole: vi.fn(),
 }));
 
@@ -29,7 +30,7 @@ vi.mock('../../config/supabase', () => ({
 
 vi.mock('../notifications/notifications.service', () => ({
   sendNotification: mockSend.mockResolvedValue(undefined),
-  sendNotificationToUsers: vi.fn().mockResolvedValue(undefined),
+  sendNotificationToUsers: mockSendToUsers.mockResolvedValue(undefined),
   sendNotificationToRole: mockSendToRole.mockResolvedValue(undefined),
 }));
 
@@ -698,5 +699,107 @@ describe('Deliveries & Trips Module', () => {
     expect(selectMock.mock.calls[0][0]).toContain(
       'driver:users!delivery_trips_driver_id_fkey(id, full_name, email, phone_number)',
     );
+  });
+
+  it('arriveStop notifies deduplicated PDC_STAFF and CHECKER assigned to active PDC counters at location', async () => {
+    const COUNTER_2_ID = '77777777-7777-4777-8777-777777777788';
+    const PDC_USER_1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1';
+    const CHECKER_USER_1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2';
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'trip_stops') {
+        return makeQuery({
+          data: {
+            id: STOP_ID,
+            trip_id: TRIP_ID,
+            location_id: LOC_ID,
+            sequence_number: 2,
+            started_at: '2026-12-21T07:00:00Z',
+            arrived_at: null,
+            completed_at: null,
+            cancelled_at: null,
+            status: 'ONGOING',
+            location: { id: LOC_ID, name: 'Mall Taman Anggrek' },
+            trip: { id: TRIP_ID, driver_id: USER_ID, status: 'ONGOING', deleted_at: null },
+          },
+          error: null,
+        });
+      }
+      if (table === 'counters') {
+        return makeQuery({
+          data: [{ id: COUNTER_ID }, { id: COUNTER_2_ID }],
+          error: null,
+        });
+      }
+      if (table === 'user_counters') {
+        return makeQuery({
+          data: [{ user_id: PDC_USER_1 }, { user_id: PDC_USER_1 }, { user_id: CHECKER_USER_1 }],
+          error: null,
+        });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq({ params: { stopId: STOP_ID } }, 'DRIVER');
+    await deliveryController.arriveStop(req, mockRes as Response, nextMock);
+
+    expect(nextMock).not.toHaveBeenCalled();
+    expect(mockSendToUsers).toHaveBeenCalledTimes(1);
+    expect(mockSendToUsers).toHaveBeenCalledWith(
+      [PDC_USER_1, CHECKER_USER_1],
+      expect.any(String),
+      expect.stringContaining('Mall Taman Anggrek'),
+      {
+        type: 'DRIVER_ARRIVED',
+        trip_id: TRIP_ID,
+        stop_id: STOP_ID,
+        location_id: LOC_ID,
+        location_name: 'Mall Taman Anggrek',
+        sequence_number: '2',
+      },
+    );
+  });
+
+  it('arriveStop still succeeds when DRIVER_ARRIVED FCM dispatch throws', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockSendToUsers.mockRejectedValueOnce(new Error('FCM down'));
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'trip_stops') {
+        return makeQuery({
+          data: {
+            id: STOP_ID,
+            trip_id: TRIP_ID,
+            location_id: LOC_ID,
+            sequence_number: 1,
+            started_at: '2026-12-21T07:00:00Z',
+            arrived_at: null,
+            completed_at: null,
+            cancelled_at: null,
+            status: 'ONGOING',
+            location: { id: LOC_ID, name: 'PDC Bekasi' },
+            trip: { id: TRIP_ID, driver_id: USER_ID, status: 'ONGOING', deleted_at: null },
+          },
+          error: null,
+        });
+      }
+      if (table === 'counters') {
+        return makeQuery({ data: [{ id: COUNTER_ID }], error: null });
+      }
+      if (table === 'user_counters') {
+        return makeQuery({ data: [{ user_id: 'user-pdc-1' }], error: null });
+      }
+      return makeQuery({ data: [], error: null });
+    });
+
+    const req = makeReq({ params: { stopId: STOP_ID } }, 'DRIVER');
+    await deliveryController.arriveStop(req, mockRes as Response, nextMock);
+
+    expect(nextMock).not.toHaveBeenCalled();
+    expect(jsonMock).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Kedatangan di Trip Stop berhasil dicatat' }),
+    );
+    expect(consoleSpy).toHaveBeenCalled();
+    consoleSpy.mockRestore();
   });
 });

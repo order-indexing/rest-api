@@ -67,6 +67,7 @@ DROP FUNCTION IF EXISTS
     fn_record_box_movement,
     fn_admin_update_box_status,
     fn_approve_order,
+    fn_update_order_inventory_items,
     fn_reject_order,
     fn_process_order,
     fn_verify_order_packing,
@@ -204,18 +205,18 @@ CREATE FUNCTION fn_next_document_number(
     p_counter_code  VARCHAR(30)
 ) RETURNS VARCHAR(40) AS $$
 DECLARE
-    v_today DATE := (now() AT TIME ZONE 'UTC')::date;
-    v_seq   INTEGER;
+    v_month_start DATE := date_trunc('month', (now() AT TIME ZONE 'Asia/Jakarta'))::date;
+    v_seq         INTEGER;
 BEGIN
     INSERT INTO document_sequences (doc_type, counter_id, seq_date, last_seq)
-    VALUES (p_doc_type, p_counter_id, v_today, 1)
+    VALUES (p_doc_type, p_counter_id, v_month_start, 1)
     ON CONFLICT (doc_type, counter_id, seq_date)
     DO UPDATE SET last_seq = document_sequences.last_seq + 1
     RETURNING last_seq INTO v_seq;
 
-    RETURN p_doc_type || '/' || p_counter_code || '/' || to_char(v_today, 'YYYYMMDD') || '/' || lpad(v_seq::text, 4, '0');
+    RETURN p_doc_type || '/' || p_counter_code || '/' || to_char(v_month_start, 'YYYYMM') || '/' || lpad(v_seq::text, 4, '0');
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- =====================================================================
 -- 1. DELIVERY LOCATIONS
@@ -998,7 +999,7 @@ BEGIN
     SELECT status INTO v_order_status
     FROM orders WHERE id = COALESCE(NEW.order_id, OLD.order_id);
 
-    IF v_order_status IS DISTINCT FROM 'PENDING' THEN
+    IF v_order_status IS NULL OR v_order_status NOT IN ('PENDING', 'APPROVED', 'PROCESSING') THEN
         RAISE EXCEPTION
             'Order Inventory Detail tidak boleh diubah/dihapus setelah Order berstatus %',
             v_order_status;
@@ -1006,10 +1007,10 @@ BEGIN
 
     RETURN COALESCE(NEW, OLD);
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 CREATE TRIGGER protect_order_inventory_details_after_approval
-    BEFORE UPDATE OR DELETE ON order_inventory_details
+    BEFORE INSERT OR UPDATE OR DELETE ON order_inventory_details
     FOR EACH ROW EXECUTE FUNCTION trg_protect_order_inventory_details();
 
 -- =====================================================================
@@ -3023,7 +3024,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 15.2 Approve Order (opsional adjust qty pra-approve + potong stok Warehouse)
+-- 15.2 Approve Order (opsional adjust qty pra-approve; stok Warehouse dipotong saat verify READY_TO_SHIP)
 CREATE OR REPLACE FUNCTION fn_approve_order(
     p_order_id              UUID,
     p_user_id               UUID,
@@ -3034,10 +3035,6 @@ CREATE OR REPLACE FUNCTION fn_approve_order(
 DECLARE
     v_order        orders%ROWTYPE;
     v_adj          JSONB;
-    v_inv          RECORD;
-    v_warehouse_id UUID;
-    v_cur_stock    NUMERIC(12, 2);
-    v_new_stock    NUMERIC(12, 2);
     v_qty_adjusted BOOLEAN := FALSE;
 BEGIN
     PERFORM set_config('app.current_user_id', COALESCE(p_user_id::text, ''), true);
@@ -3088,41 +3085,6 @@ BEGIN
         v_qty_adjusted := TRUE;
     END LOOP;
 
-    SELECT id INTO v_warehouse_id FROM counters WHERE type = 'WAREHOUSE' AND deleted_at IS NULL LIMIT 1;
-
-    FOR v_inv IN
-        SELECT inventory_item_id, SUM(quantity) AS total_qty
-        FROM order_inventory_details
-        WHERE order_id = p_order_id
-        GROUP BY inventory_item_id
-    LOOP
-        INSERT INTO counter_inventory_stocks (counter_id, inventory_item_id, stock_quantity)
-        VALUES (v_warehouse_id, v_inv.inventory_item_id, 0)
-        ON CONFLICT (counter_id, inventory_item_id) DO NOTHING;
-
-        SELECT stock_quantity INTO v_cur_stock
-        FROM counter_inventory_stocks
-        WHERE counter_id = v_warehouse_id AND inventory_item_id = v_inv.inventory_item_id
-        FOR UPDATE;
-
-        v_new_stock := v_cur_stock - v_inv.total_qty;
-        IF v_new_stock < 0 THEN
-            RAISE EXCEPTION 'Stok inventory Warehouse tidak mencukupi untuk item % (tersedia: %, diminta: %)',
-                v_inv.inventory_item_id, v_cur_stock, v_inv.total_qty;
-        END IF;
-
-        UPDATE counter_inventory_stocks
-        SET stock_quantity = v_new_stock
-        WHERE counter_id = v_warehouse_id AND inventory_item_id = v_inv.inventory_item_id;
-
-        INSERT INTO inventory_stock_movements (
-            counter_id, inventory_item_id, movement_type, quantity_delta, balance_after, order_id, notes, created_by
-        ) VALUES (
-            v_warehouse_id, v_inv.inventory_item_id, 'ORDER_OUT', -v_inv.total_qty, v_new_stock, p_order_id,
-            'Pemotongan stok Warehouse saat Order disetujui', p_user_id
-        );
-    END LOOP;
-
     UPDATE orders
     SET status = 'APPROVED',
         approved_by = p_user_id,
@@ -3133,7 +3095,86 @@ BEGIN
 
     RETURN to_jsonb(v_order) || jsonb_build_object('qty_adjusted', v_qty_adjusted);
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- 15.2b Update Order Inventory Items (diizinkan saat PENDING, APPROVED, atau PROCESSING)
+CREATE OR REPLACE FUNCTION fn_update_order_inventory_items(
+    p_order_id        UUID,
+    p_user_id         UUID,
+    p_inventory_items JSONB DEFAULT '[]'::jsonb
+) RETURNS JSONB AS $$
+DECLARE
+    v_order          orders%ROWTYPE;
+    v_prev_requested JSONB := '{}'::jsonb;
+    v_seen_ids       UUID[] := ARRAY[]::UUID[];
+    v_item           JSONB;
+    v_item_id        UUID;
+    v_qty            NUMERIC(12, 2);
+    v_req_qty        NUMERIC(12, 2);
+    v_item_active    BOOLEAN;
+BEGIN
+    PERFORM set_config('app.current_user_id', COALESCE(p_user_id::text, ''), true);
+
+    SELECT * INTO v_order FROM orders WHERE id = p_order_id AND deleted_at IS NULL FOR UPDATE;
+    IF v_order.id IS NULL THEN
+        RAISE EXCEPTION 'Order tidak ditemukan';
+    END IF;
+    IF v_order.status NOT IN ('PENDING', 'APPROVED', 'PROCESSING') THEN
+        RAISE EXCEPTION 'Item inventory hanya dapat diubah saat order berstatus PENDING, APPROVED, atau PROCESSING (status saat ini: %)', v_order.status;
+    END IF;
+
+    IF jsonb_typeof(COALESCE(p_inventory_items, '[]'::jsonb)) <> 'array' THEN
+        RAISE EXCEPTION 'inventory_items harus berupa array';
+    END IF;
+
+    SELECT COALESCE(jsonb_object_agg(inventory_item_id::text, req_qty), '{}'::jsonb)
+    INTO v_prev_requested
+    FROM (
+        SELECT inventory_item_id, SUM(requested_quantity) AS req_qty
+        FROM order_inventory_details
+        WHERE order_id = p_order_id
+        GROUP BY inventory_item_id
+    ) prev;
+
+    DELETE FROM order_inventory_details WHERE order_id = p_order_id;
+
+    FOR v_item IN SELECT * FROM jsonb_array_elements(COALESCE(p_inventory_items, '[]'::jsonb))
+    LOOP
+        v_item_id := (v_item->>'inventory_item_id')::uuid;
+        v_qty := (v_item->>'quantity')::numeric(12, 2);
+
+        IF v_item_id IS NULL THEN
+            RAISE EXCEPTION 'inventory_item_id wajib diisi';
+        END IF;
+        IF v_item_id = ANY(v_seen_ids) THEN
+            RAISE EXCEPTION 'Duplikat inventory_item_id % tidak diperbolehkan', v_item_id;
+        END IF;
+        v_seen_ids := array_append(v_seen_ids, v_item_id);
+
+        IF v_qty IS NULL OR v_qty <= 0 THEN
+            RAISE EXCEPTION 'quantity untuk item % harus > 0', v_item_id;
+        END IF;
+
+        SELECT is_active INTO v_item_active
+        FROM inventory_items
+        WHERE id = v_item_id AND deleted_at IS NULL;
+
+        IF v_item_active IS NULL OR v_item_active = FALSE THEN
+            RAISE EXCEPTION 'Inventory item % tidak ditemukan atau non-aktif', v_item_id;
+        END IF;
+
+        v_req_qty := CASE
+            WHEN v_order.status = 'PENDING' THEN v_qty
+            ELSE COALESCE((v_prev_requested->>(v_item_id::text))::numeric(12, 2), v_qty)
+        END;
+
+        INSERT INTO order_inventory_details (order_id, inventory_item_id, requested_quantity, quantity)
+        VALUES (p_order_id, v_item_id, v_req_qty, v_qty);
+    END LOOP;
+
+    RETURN to_jsonb(v_order);
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- 15.3 Reject, Process, Verify Packing
 CREATE OR REPLACE FUNCTION fn_reject_order(
@@ -3191,8 +3232,12 @@ CREATE OR REPLACE FUNCTION fn_verify_order_packing(
     p_user_id  UUID
 ) RETURNS JSONB AS $$
 DECLARE
-    v_order      orders%ROWTYPE;
-    v_unpacked   BOOLEAN;
+    v_order        orders%ROWTYPE;
+    v_unpacked     BOOLEAN;
+    v_inv          RECORD;
+    v_warehouse_id UUID;
+    v_cur_stock    NUMERIC(12, 2);
+    v_new_stock    NUMERIC(12, 2);
 BEGIN
     PERFORM set_config('app.current_user_id', COALESCE(p_user_id::text, ''), true);
 
@@ -3220,6 +3265,46 @@ BEGIN
         RAISE EXCEPTION 'Seluruh item film harus 100%% ter-pack ke dalam Container Box sebelum verifikasi READY_TO_SHIP';
     END IF;
 
+    SELECT id INTO v_warehouse_id FROM counters WHERE type = 'WAREHOUSE' AND deleted_at IS NULL LIMIT 1;
+
+    FOR v_inv IN
+        SELECT inventory_item_id, SUM(quantity) AS total_qty
+        FROM order_inventory_details
+        WHERE order_id = p_order_id
+        GROUP BY inventory_item_id
+        ORDER BY inventory_item_id
+    LOOP
+        IF v_warehouse_id IS NULL THEN
+            RAISE EXCEPTION 'Counter WAREHOUSE aktif tidak ditemukan untuk pemotongan stok inventory';
+        END IF;
+
+        INSERT INTO counter_inventory_stocks (counter_id, inventory_item_id, stock_quantity)
+        VALUES (v_warehouse_id, v_inv.inventory_item_id, 0)
+        ON CONFLICT (counter_id, inventory_item_id) DO NOTHING;
+
+        SELECT stock_quantity INTO v_cur_stock
+        FROM counter_inventory_stocks
+        WHERE counter_id = v_warehouse_id AND inventory_item_id = v_inv.inventory_item_id
+        FOR UPDATE;
+
+        v_new_stock := v_cur_stock - v_inv.total_qty;
+        IF v_new_stock < 0 THEN
+            RAISE EXCEPTION 'Stok inventory Warehouse tidak mencukupi untuk item % (tersedia: %, diminta: %)',
+                v_inv.inventory_item_id, v_cur_stock, v_inv.total_qty;
+        END IF;
+
+        UPDATE counter_inventory_stocks
+        SET stock_quantity = v_new_stock
+        WHERE counter_id = v_warehouse_id AND inventory_item_id = v_inv.inventory_item_id;
+
+        INSERT INTO inventory_stock_movements (
+            counter_id, inventory_item_id, movement_type, quantity_delta, balance_after, order_id, notes, created_by
+        ) VALUES (
+            v_warehouse_id, v_inv.inventory_item_id, 'ORDER_OUT', -v_inv.total_qty, v_new_stock, p_order_id,
+            'Pemotongan stok Warehouse saat Order diverifikasi READY_TO_SHIP', p_user_id
+        );
+    END LOOP;
+
     UPDATE orders
     SET status = 'READY_TO_SHIP',
         verified_by = p_user_id,
@@ -3229,7 +3314,7 @@ BEGIN
 
     RETURN to_jsonb(v_order);
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- 15.4 Assign & Unassign Container Box
 CREATE OR REPLACE FUNCTION fn_assign_box_to_order(
@@ -4111,9 +4196,6 @@ DECLARE
     v_counter_code  VARCHAR(30);
     v_rep_order_num VARCHAR(40);
     v_rep_order_id  UUID := NULL;
-    v_warehouse_id  UUID;
-    v_cur_stock     NUMERIC(12, 2);
-    v_new_stock     NUMERIC(12, 2);
 BEGIN
     PERFORM set_config('app.current_user_id', COALESCE(p_user_id::text, ''), true);
 
@@ -4148,34 +4230,6 @@ BEGIN
         ) VALUES (
             v_rep_order_id, v_inv.inventory_item_id, v_cmp.quantity_affected, v_cmp.quantity_affected
         );
-
-        SELECT id INTO v_warehouse_id FROM counters WHERE type = 'WAREHOUSE' AND deleted_at IS NULL LIMIT 1;
-
-        INSERT INTO counter_inventory_stocks (counter_id, inventory_item_id, stock_quantity)
-        VALUES (v_warehouse_id, v_inv.inventory_item_id, 0)
-        ON CONFLICT (counter_id, inventory_item_id) DO NOTHING;
-
-        SELECT stock_quantity INTO v_cur_stock
-        FROM counter_inventory_stocks
-        WHERE counter_id = v_warehouse_id AND inventory_item_id = v_inv.inventory_item_id
-        FOR UPDATE;
-
-        v_new_stock := v_cur_stock - v_cmp.quantity_affected;
-        IF v_new_stock < 0 THEN
-            RAISE EXCEPTION 'Stok inventory Warehouse tidak mencukupi untuk replacement complaint ini';
-        END IF;
-
-        UPDATE counter_inventory_stocks
-        SET stock_quantity = v_new_stock
-        WHERE counter_id = v_warehouse_id AND inventory_item_id = v_inv.inventory_item_id;
-
-        INSERT INTO inventory_stock_movements (
-            counter_id, inventory_item_id, movement_type, quantity_delta, balance_after,
-            order_id, inventory_complaint_id, notes, created_by
-        ) VALUES (
-            v_warehouse_id, v_inv.inventory_item_id, 'ORDER_OUT', -v_cmp.quantity_affected, v_new_stock,
-            v_rep_order_id, p_complaint_id, 'Pemotongan stok Warehouse untuk Replacement Inventory Complaint', p_user_id
-        );
     END IF;
 
     UPDATE inventory_complaints
@@ -4189,7 +4243,7 @@ BEGIN
 
     RETURN to_jsonb(v_cmp);
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- =====================================================================
 -- 16. VIEWS (security_invoker = on)

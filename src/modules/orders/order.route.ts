@@ -19,7 +19,11 @@ router.get('/', requireRole(ALL_ACTIVE_ROLES), orderController.list);
 router.post('/', requireRole(['PDC_STAFF', 'SUPER_ADMIN']), orderController.create);
 
 router.get('/:id', requireRole(ALL_ACTIVE_ROLES), orderController.getById);
-router.patch('/:id', requireRole(['PDC_STAFF', 'SUPER_ADMIN']), orderController.update);
+router.patch(
+  '/:id',
+  requireRole(['PDC_STAFF', 'WAREHOUSE_STAFF', 'SUPERVISOR', 'SUPER_ADMIN']),
+  orderController.update,
+);
 router.delete('/:id', requireRole(['PDC_STAFF', 'SUPER_ADMIN']), orderController.remove);
 
 router.patch('/:id/approve', requireRole(['SUPERVISOR', 'SUPER_ADMIN']), orderController.approve);

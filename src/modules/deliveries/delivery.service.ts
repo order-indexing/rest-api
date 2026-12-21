@@ -1,7 +1,11 @@
 import { supabase } from '../../config/supabase';
 import { AppError, mapRpcError } from '../../middlewares/error.middleware';
 import { buildPagination, parsePagination } from '../../utils/pagination';
-import { sendNotification, sendNotificationToRole } from '../notifications/notifications.service';
+import {
+  sendNotification,
+  sendNotificationToRole,
+  sendNotificationToUsers,
+} from '../notifications/notifications.service';
 import { DeliveryTrip, TripStopBoxPickup } from './delivery.interface';
 import {
   AssignMaterialReturnsBatchDTO,
@@ -84,7 +88,7 @@ async function assertStopContext(stopId: string, actor?: DeliveryActor, requireO
   const { data: stop, error } = await supabase
     .from('trip_stops')
     .select(
-      'id, trip_id, location_id, sequence_number, started_at, arrived_at, completed_at, cancelled_at, status, trip:delivery_trips(id, driver_id, status, deleted_at)',
+      'id, trip_id, location_id, sequence_number, started_at, arrived_at, completed_at, cancelled_at, status, location:delivery_locations(id, name), trip:delivery_trips(id, driver_id, status, deleted_at)',
     )
     .eq('id', stopId)
     .single();
@@ -447,7 +451,7 @@ export async function unassignOrderFromStop(stopId: string, orderId: string, use
 }
 
 export async function arriveStop(stopId: string, actor: DeliveryActor) {
-  const { stop } = await assertStopContext(stopId, actor, true);
+  const { stop, trip } = await assertStopContext(stopId, actor, true);
   if (!stop.started_at) {
     throw new AppError(400, 'Stop harus berstatus ONGOING terlebih dahulu sebelum ARRIVED');
   }
@@ -464,6 +468,60 @@ export async function arriveStop(stopId: string, actor: DeliveryActor) {
 
   if (error || !data) {
     throw new AppError(400, error?.message || 'Gagal menandai stop ARRIVED');
+  }
+
+  // Non-blocking FCM: notify all active PDC_STAFF & CHECKER assigned to active PDC counters at stop.location_id
+  try {
+    const { data: pdcCounters, error: countersErr } = await supabase
+      .from('counters')
+      .select('id')
+      .eq('location_id', stop.location_id)
+      .eq('type', 'PDC')
+      .eq('is_active', true)
+      .is('deleted_at', null);
+
+    if (countersErr) {
+      console.error('Failed to fetch PDC counters for DRIVER_ARRIVED notification:', countersErr);
+    } else {
+      const counterIds = (pdcCounters || []).map((c) => c.id as string);
+      if (counterIds.length > 0) {
+        const { data: assignedUsers, error: usersErr } = await supabase
+          .from('user_counters')
+          .select('user_id, user:users!inner(id, is_active, deleted_at, role:roles!inner(code))')
+          .in('counter_id', counterIds)
+          .eq('user.is_active', true)
+          .is('user.deleted_at', null)
+          .in('user.role.code', ['PDC_STAFF', 'CHECKER']);
+
+        if (usersErr) {
+          console.error('Failed to fetch target users for DRIVER_ARRIVED notification:', usersErr);
+        } else {
+          const userIds = Array.from(
+            new Set((assignedUsers || []).map((u) => u.user_id as string).filter(Boolean)),
+          );
+          if (userIds.length > 0) {
+            const locRel = Array.isArray(stop.location) ? stop.location[0] : stop.location;
+            const locationName = (locRel as { name?: string } | null)?.name || 'lokasi tujuan';
+            await sendNotificationToUsers(
+              userIds,
+              'Driver Tiba di Lokasi',
+              `Driver telah tiba di ${locationName} (Stop #${stop.sequence_number}). Silakan bersiap untuk pengecekan dan penerimaan barang.`,
+              {
+                type: 'DRIVER_ARRIVED',
+                trip_id: trip.id,
+                stop_id: stop.id,
+                location_id: stop.location_id,
+                location_name: locationName,
+                sequence_number: String(stop.sequence_number),
+              },
+            );
+          }
+        }
+      }
+    }
+  } catch (notifErr) {
+    // Non-blocking: kegagalan FCM tidak boleh menggagalkan transaksi arrival
+    console.error('Failed to dispatch DRIVER_ARRIVED notification:', notifErr);
   }
 
   return data;

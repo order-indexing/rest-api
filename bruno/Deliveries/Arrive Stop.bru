@@ -15,5 +15,6 @@ auth:bearer {
 }
 
 docs {
-  Driver menandai telah tiba di stop (`ARRIVED`). Urutan `sequence_number` ketat.
+  Driver menandai telah tiba di stop (`ONGOING -> ARRIVED`). Urutan `sequence_number` ketat.
+  Mengirim notifikasi FCM `DRIVER_ARRIVED` (non-blocking, deduplikasi per user) ke seluruh `PDC_STAFF` dan `CHECKER` aktif pada counter PDC aktif di lokasi stop tersebut.
 }

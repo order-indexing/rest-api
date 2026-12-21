@@ -69,7 +69,11 @@ export async function update(req: AuthRequest, res: Response, next: NextFunction
     const id = assertUuid(req.params.id, 'Order ID');
     const payload = parseOrThrow(updateOrderSchema, req.body);
     const scopedCounterIds = await resolvePdcCounterScope(req);
-    const data = await orderService.updateOrder(id, payload, scopedCounterIds);
+    const data = await orderService.updateOrder(id, payload, {
+      userId: req.userProfile!.id,
+      roleCode: req.userProfile!.role!.code,
+      scopedCounterIds,
+    });
     res.json({ message: 'Order berhasil diperbarui', data });
   } catch (err) {
     next(err);

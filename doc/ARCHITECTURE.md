@@ -116,7 +116,7 @@ src/
 7. **`attachments`:** constraint `CHECK (module_name IN ('order_receivings', 'material_returns', 'inventory_complaints'))` + `storage_path TEXT NOT NULL`.
 
 ### 4.3 Tabel Pendukung & Operasional Tambahan
-1. **`document_sequences`**: `(doc_type VARCHAR(10), counter_id UUID, seq_date DATE, last_seq INTEGER, PRIMARY KEY (doc_type, counter_id, seq_date))` — dipakai oleh `fn_next_document_number(p_doc_type, p_counter_id, p_counter_code)` untuk menghasilkan `ORD/...`, `RET/...`, `CMP/...` secara atomik tanpa race condition.
+1. **`document_sequences`**: `(doc_type VARCHAR(10), counter_id UUID, seq_date DATE, last_seq INTEGER, PRIMARY KEY (doc_type, counter_id, seq_date))` — dipakai oleh `fn_next_document_number(p_doc_type, p_counter_id, p_counter_code)` dengan reset **bulanan per counter** zona waktu `Asia/Jakarta` (WIB) untuk menghasilkan `ORD/{COUNTER}/{YYYYMM}/{0001}`, `RET/...`, `CMP/...` secara atomik tanpa race condition.
 2. **`counter_inventory_stocks`**: `(id, counter_id, inventory_item_id, stock_quantity NUMERIC(12,2) >= 0, updated_at, UNIQUE(counter_id, inventory_item_id))`.
 3. **`inventory_stock_movements`**: `(id, counter_id, inventory_item_id, movement_type stock_movement_type, quantity_delta NUMERIC(12,2), balance_after NUMERIC(12,2), order_id, inventory_complaint_id, notes, created_by, created_at)`.
 4. **`material_return_boxes`**: `(id, material_return_id REFERENCES material_returns(id) ON DELETE CASCADE, container_box_id REFERENCES container_boxes(id), UNIQUE(material_return_id, container_box_id))` + trigger anti-konflik dengan `order_box_returns` `PENDING` atau retur material aktif lain.
@@ -151,10 +151,11 @@ Dengan cara ini, seluruh trigger `audit_logs` dan `fn_record_box_movement()` oto
 
 **Daftar RPC Resmi v1.0:**
 1. `fn_next_document_number(p_doc_type, p_counter_id, p_counter_code)`
-2. `fn_approve_order(p_order_id, p_user_id, p_notes, p_film_adjustments JSONB, p_inventory_adjustments JSONB)` — adjust qty (opsional), lock order, potong stok `WAREHOUSE`.
-3. `fn_reject_order(p_order_id, p_user_id, p_reason)`
-4. `fn_process_order(p_order_id, p_user_id)`
-5. `fn_verify_order_packing(p_order_id, p_user_id)` — cek 100% packed & status → `READY_TO_SHIP`.
+2. `fn_approve_order(p_order_id, p_user_id, p_notes, p_film_adjustments JSONB, p_inventory_adjustments JSONB)` — adjust qty (opsional), lock order, transisi `PENDING → APPROVED` (stok Warehouse belum dipotong di tahap ini).
+3. `fn_update_order_inventory_items(p_order_id, p_user_id, p_inventory_items JSONB)` — ganti/tambah/hapus `order_inventory_details` secara atomik saat `PENDING | APPROVED | PROCESSING` (cegah duplikat item & cek item aktif; pertahankan `requested_quantity` saat `APPROVED`/`PROCESSING`).
+4. `fn_reject_order(p_order_id, p_user_id, p_reason)`
+5. `fn_process_order(p_order_id, p_user_id)`
+6. `fn_verify_order_packing(p_order_id, p_user_id)` — cek 100% film packed, potong stok `WAREHOUSE` (`ORDER_OUT`, `FOR UPDATE`, ordered by `inventory_item_id`) secara atomik, & status → `READY_TO_SHIP`.
 6. `fn_assign_box_to_order(p_order_id, p_box_id, p_user_id)`
 7. `fn_unassign_box_from_order(p_order_id, p_box_usage_id, p_user_id)`
 8. `fn_start_delivery_trip(p_trip_id, p_user_id)` — cek maks 1 trip `ONGOING` per Driver & Armada, cek tiap stop punya minimal 1 order, trip → `ONGOING`, order → `DELIVERY`.
@@ -170,7 +171,7 @@ Dengan cara ini, seluruh trigger `audit_logs` dan `fn_record_box_movement()` oto
 18. `fn_confirm_material_return_received(p_return_id, p_user_id)`
 19. `fn_resolve_material_return(p_return_id, p_user_id, p_decisions JSONB)` — bila `WILL_REPLACE`, auto-create Replacement Order berstatus `APPROVED` & potong stok bila perlu.
 20. `fn_create_inventory_complaint(p_order_id, p_detail_id, p_user_id, p_qty, p_reason, p_notes, p_attachments JSONB)`
-21. `fn_resolve_inventory_complaint(p_complaint_id, p_user_id, p_status, p_notes)` — bila `WILL_REPLACE`, auto-create Replacement Order berstatus `APPROVED` & potong stok Warehouse.
+21. `fn_resolve_inventory_complaint(p_complaint_id, p_user_id, p_status, p_notes)` — bila `WILL_REPLACE`, auto-create Replacement Order berstatus `APPROVED` (stok Warehouse dipotong sekali saat diverifikasi `READY_TO_SHIP`).
 22. `fn_adjust_counter_stock(p_counter_id, p_item_id, p_movement_type, p_quantity, p_user_id, p_notes)` — menangani `RESTOCK_IN`, `USAGE_OUT`, `ADJUSTMENT`.
 
 ---

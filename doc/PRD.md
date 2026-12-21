@@ -156,8 +156,8 @@ flowchart TD
 2. **Penyesuaian Qty Sebelum Diproses (Sesuai Kesepakatan):**
    - Saat `PDC_STAFF` membuat Order `PENDING`, sistem menyimpan `requested_quantity` sebagai angka permintaan asli yang tidak berubah.
    - Sebelum/saat melakukan `APPROVE`, **`SUPERVISOR`** dapat menyesuaikan kuantitas item film maupun item inventory (baik dikurangi maupun ditambah, `> 0`) dengan **catatan konfirmasi wajib**.
-   - Begitu Order berubah menjadi **`APPROVED`**, kuantitas terkunci permanen (`total_quantity`/`quantity`), stok inventory Warehouse langsung dipotong, dan seluruh aturan packing/receiving (`packed <= ordered`, `received <= ordered`) tetap ketat 100%.
-3. **Penomoran Dokumen Aman Concurrency:** Nomor `ORD/{COUNTER_CODE}/{YYYYMMDD}/{0001}` di-generate oleh fungsi DB atomik berbasis tabel `document_sequences` (`ON CONFLICT ... DO UPDATE`) agar kebal terhadap concurrent insert dan soft-delete.
+   - Begitu Order berubah menjadi **`APPROVED`**, kuantitas item kaca film terkunci permanen (`total_quantity`), sementara item inventory (`order_inventory_details`) masih dapat diubah (tambah/ubah qty/hapus) selama `PENDING`, `APPROVED`, atau `PROCESSING` oleh `PDC_STAFF` (counter terkait), `WAREHOUSE_STAFF`, `SUPERVISOR`, atau `SUPER_ADMIN`. Stok inventory Warehouse baru dipotong atomik saat `CHECKER @ WAREHOUSE` memverifikasi order ke **`READY_TO_SHIP`**.
+3. **Penomoran Dokumen Aman Concurrency:** Nomor `{DOC_TYPE}/{COUNTER_CODE}/{YYYYMM}/{0001}` (`ORD`, `RET`, `CMP`) dengan reset **bulanan per counter** zona waktu **`Asia/Jakarta` (WIB)** di-generate oleh fungsi DB atomik berbasis tabel `document_sequences` (`ON CONFLICT ... DO UPDATE`) agar kebal terhadap concurrent insert dan soft-delete.
 4. **Tombol Manual Backorder (`POST /api/v1/orders/:id/backorder`):**
    - Bukan trigger otomatis DB, melainkan aksi tombol oleh `PDC_STAFF` pada Order berstatus `PARTIAL_DELIVERED`.
    - Membuat Order baru (`order_type = 'BACKORDER'`, `parent_order_id = order_asal.id`, status awal `PENDING`) berdasarkan sisa `outstanding_quantity` di `v_order_item_fulfillment`.
@@ -169,6 +169,7 @@ flowchart TD
 3. **Verifikasi Kesiapan oleh `CHECKER @ WAREHOUSE` (`PATCH /api/v1/orders/:id/verify-packing`):**
    - Memvalidasi bahwa user memiliki role `CHECKER` yang ditugaskan ke counter **`WAREHOUSE`** (atau `SUPER_ADMIN`).
    - Memvalidasi bahwa seluruh item film pada Order sudah **100% ter-pack** ke dalam Container Box (`is_fully_packed === true`).
+   - Memotong stok inventory `WAREHOUSE` (`ORDER_OUT`) secara atomik dalam transaksi RPC yang sama (termasuk untuk order `REPLACEMENT` hasil komplain inventory, mencegah double-deduction) dan mengunci permanen `order_inventory_details`.
    - Mengubah status Order dari **`PROCESSING → READY_TO_SHIP`** dan mencatat `verified_by` & `verified_at`.
 4. Hanya Order berstatus **`READY_TO_SHIP`** yang boleh dijadwalkan ke Trip Stop oleh `WAREHOUSE_STAFF`.
 
@@ -198,7 +199,7 @@ flowchart TD
    - **Auto-Complete Trip:** Begitu stop terakhir pada trip menjadi `COMPLETED`, status `delivery_trips` otomatis berubah menjadi `COMPLETED`.
 
 ### FR-12: Retur Material Film (dengan Box Opsional & Auto-Replacement)
-1. `PDC_STAFF` mengajukan `material_returns` (`RET/{COUNTER_CODE}/{YYYYMMDD}/{0001}`) untuk item film yang sudah pernah diterima (`<= quantity_received`), dengan:
+1. `PDC_STAFF` mengajukan `material_returns` (`RET/{COUNTER_CODE}/{YYYYMM}/{0001}`) untuk item film yang sudah pernah diterima (`<= quantity_received`), dengan:
    - **Lampiran foto wajib** (`attachments`, minimal 1 foto).
    - **Container Box opsional (`0..N` box via `material_return_boxes`):** Diisi jika material tidak rusak/masih layak masuk box agar bisa di-track sampai gudang; dikosongkan jika material rusak sehingga tidak memakai box. Box yang dipilih harus `AT_PDC` di counter pemohon dan belum dipakai antrean retur lain.
 2. **Pengangkutan di Trip Stop:** Mengikuti pola Box Return — dapat dilihat pada daftar pending di stop PDC, ditempel/diangkut via Trip Stop (`DRIVER` saat kunjungan atau `WAREHOUSE_STAFF` saat penjadwalan), memindahkan `material_returns.status` → `IN_TRANSIT` serta box terkait → `TRANSIT`.
@@ -232,11 +233,13 @@ Mengirim notifikasi non-blocking melalui Firebase Cloud Messaging berdasarkan ma
 | 2 | User disetujui & diberi role | User bersangkutan | `role_code`, `type: USER_APPROVED` |
 | 3 | Order baru dibuat (`PENDING`) | Semua `SUPERVISOR` aktif | `order_id`, `order_number`, `counter_id` |
 | 4 | Order disetujui (`APPROVED`) *(termasuk jika ada penyesuaian qty)* | `PDC_STAFF` pemohon + semua `WAREHOUSE_STAFF` aktif | `order_id`, `order_number`, `qty_adjusted` |
+| 4b | Item inventory Order diubah saat `APPROVED` / `PROCESSING` | Semua `WAREHOUSE_STAFF` & `SUPERVISOR` aktif | `type: ORDER_INVENTORY_UPDATED`, `order_id`, `order_number`, `counter_id`, `status` |
 | 5 | Order ditolak (`REJECTED`) | `PDC_STAFF` pemohon | `order_id`, `order_number`, `reject_reason` |
 | 6 | Warehouse selesai packing (`PROCESSING` siap cek) | Semua `CHECKER` yang di-assign ke `WAREHOUSE` | `order_id`, `order_number` |
 | 7 | `CHECKER @ WAREHOUSE` memverifikasi packing (`READY_TO_SHIP`) | Semua `WAREHOUSE_STAFF` aktif | `order_id`, `order_number` |
 | 8 | Trip dibuat (`PLANNED`) / Order dijadwalkan ke Trip | `DRIVER` yang ditugaskan | `trip_id`, `trip_date` |
 | 9 | Trip dimulai (`ONGOING` / Order `DELIVERY`) | Semua `PDC_STAFF` & `CHECKER` di PDC tujuan pada trip tsb | `trip_id`, `order_id`, `counter_id` |
+| 9b | Driver tiba di Trip Stop (`ARRIVED`) | Semua `PDC_STAFF` & `CHECKER` aktif yang ditugaskan ke counter PDC aktif pada `stop.location_id` (deduplikasi per `user_id`) | `type: DRIVER_ARRIVED`, `trip_id`, `stop_id`, `location_id`, `location_name`, `sequence_number` |
 | 10 | Order diterima (`DELIVERED` / `PARTIAL_DELIVERED`) | `SUPERVISOR` + `WAREHOUSE_STAFF` + `PDC_STAFF` counter tujuan *(+ `CHECKER @ WAREHOUSE` hanya jika `PARTIAL_DELIVERED`)* | `order_id`, `status`, `receiving_id` |
 | 11 | Box Return didaftarkan (`PENDING`) | `DRIVER` (jika ada trip `PLANNED`/`ONGOING` ke lokasi PDC tsb) + `WAREHOUSE_STAFF` | `counter_id`, `box_count` |
 | 12 | Material Return diajukan (`PENDING`) | `SUPERVISOR` + `WAREHOUSE_STAFF` + `DRIVER` (jika ada trip `PLANNED`/`ONGOING` ke lokasi PDC tsb) | `material_return_id`, `return_number` |
